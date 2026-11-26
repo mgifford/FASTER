@@ -1,0 +1,195 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at": "2026-11-25T18:25:48.826Z",
+  "mode": "offline-fixtures",
+  "target": {
+    "repository": "https://github.com/faster-benchmark/fixture",
+    "ref": "main",
+    "pack": "general",
+    "fixture": {
+      "repository": "https://github.com/faster-benchmark/fixture",
+      "commit_sha": "1111111111111111111111111111111111111111",
+      "tree_sha": "2222222222222222222222222222222222222222",
+      "files": 6,
+      "document_files": 4,
+      "code_files": 2,
+      "issues": 2,
+      "pull_requests": 2,
+      "bytes": 1755
+    }
+  },
+  "environment": {
+    "node": "v22.20.0",
+    "platform": "darwin",
+    "arch": "arm64",
+    "browser": "157.0.8103.79",
+    "channel": "chrome",
+    "headless": true,
+    "viewport": {
+      "width": 1280,
+      "height": 900
+    }
+  },
+  "cold_browser_launch_ms": 1409.377,
+  "cold_page_load_ms": 241.341,
+  "warm_runs": 3,
+  "warmup_runs": 1,
+  "steps": {
+    "page_load_ms": {
+      "median_ms": 47.953,
+      "min_ms": 44.805,
+      "max_ms": 81.795
+    },
+    "discovery_ms": {
+      "median_ms": 135.679,
+      "min_ms": 131.096,
+      "max_ms": 140.262
+    },
+    "analysis_ms": {
+      "median_ms": 146.188,
+      "min_ms": 82.956,
+      "max_ms": 168.82
+    },
+    "prompt_ms": {
+      "median_ms": 33.945,
+      "min_ms": 31.016,
+      "max_ms": 47.089
+    },
+    "proposal_import_ms": {
+      "median_ms": 39.035,
+      "min_ms": 34.306,
+      "max_ms": 50.043
+    },
+    "export_ms": {
+      "median_ms": 30.713,
+      "min_ms": 29.302,
+      "max_ms": 32.836
+    }
+  },
+  "cold_run": {
+    "timings": {
+      "page_load_ms": 241.34054100000003,
+      "discovery_ms": 1045.71225,
+      "analysis_ms": 517.4928749999999,
+      "prompt_ms": 433.26620900000034,
+      "proposal_import_ms": 56.87483300000076,
+      "export_ms": 48.53899999999976
+    },
+    "page": {
+      "document_count": 4,
+      "selected_count": 4,
+      "question_count": 20,
+      "evidence_count": 44,
+      "proposal_count": 1
+    },
+    "prompt_bytes": 37810,
+    "review_bytes": 84867,
+    "review": {
+      "review_id": "rv-796611b5b0f92406538f9efbbc8fe492",
+      "review_execution_id": "rex-e9d23a5f-55d8-49a0-b5a1-77fcc4031e07",
+      "questions": 20,
+      "evidence": 44,
+      "human_reviewed": 0,
+      "ai_proposals": 1
+    },
+    "telemetry": {
+      "github_requests": 9,
+      "github_cache_hits": 0,
+      "github_cache_misses": 5,
+      "documents_discovered": 6,
+      "documents_retrieved": 4,
+      "issues_retrieved": 2,
+      "pull_requests_retrieved": 2,
+      "evidence_candidates": 50,
+      "evidence_processing_ms": 18.299999997019768,
+      "prompts_generated": 1,
+      "prompts_downloaded": 1,
+      "exports_json": 0
+    },
+    "resource_present": true
+  },
+  "last_run": {
+    "timings": {
+      "page_load_ms": 44.804707999999664,
+      "discovery_ms": 140.26241599999958,
+      "analysis_ms": 82.95608300000094,
+      "prompt_ms": 31.015583000000333,
+      "proposal_import_ms": 50.042874999999185,
+      "export_ms": 29.30212500000016
+    },
+    "page": {
+      "document_count": 4,
+      "selected_count": 4,
+      "question_count": 20,
+      "evidence_count": 44,
+      "proposal_count": 1
+    },
+    "prompt_bytes": 37810,
+    "review_bytes": 84864,
+    "review": {
+      "review_id": "rv-796611b5b0f92406538f9efbbc8fe492",
+      "review_execution_id": "rex-047cde1f-5a05-400e-8859-40ea2f2dcabf",
+      "questions": 20,
+      "evidence": 44,
+      "human_reviewed": 0,
+      "ai_proposals": 1
+    },
+    "telemetry": {
+      "github_requests": 9,
+      "github_cache_hits": 0,
+      "github_cache_misses": 5,
+      "documents_discovered": 6,
+      "documents_retrieved": 4,
+      "issues_retrieved": 2,
+      "pull_requests_retrieved": 2,
+      "evidence_candidates": 50,
+      "evidence_processing_ms": 17.19999998807907,
+      "prompts_generated": 1,
+      "prompts_downloaded": 1,
+      "exports_json": 0
+    },
+    "resource_present": true
+  },
+  "review_metrics": {
+    "review_id": "rv-796611b5b0f92406538f9efbbc8fe492",
+    "review_execution_id": "rex-047cde1f-5a05-400e-8859-40ea2f2dcabf",
+    "questions": 20,
+    "evidence": 44,
+    "human_reviewed": 0,
+    "ai_proposals": 1
+  },
+  "telemetry": {
+    "github_requests": 9,
+    "github_cache_hits": 0,
+    "github_cache_misses": 5,
+    "documents_discovered": 6,
+    "documents_retrieved": 4,
+    "issues_retrieved": 2,
+    "pull_requests_retrieved": 2,
+    "evidence_candidates": 50,
+    "evidence_processing_ms": 17.19999998807907,
+    "prompts_generated": 1,
+    "prompts_downloaded": 1,
+    "exports_json": 0
+  },
+  "console_errors": [],
+  "measurement": {
+    "basis": "wall-clock observations in the browser and Node process",
+    "not_measured": [
+      "CPU time",
+      "energy",
+      "provider inference",
+      "network transferred bytes",
+      "screen-reader or AT behaviour"
+    ],
+    "note": "This benchmark is not an environmental result. Wrap it with CodeCarbon for local energy estimation; never describe the result as remote inference energy."
+  },
+  "limitations": [
+    "Offline fixture mode does not retrieve a real repository; it uses recorded GitHub API-shaped data.",
+    "A new browser context/page is used per run but the browser binary is reused; cold browser startup is reported separately.",
+    "Wall-clock time is not CPU time and does not include all machine contention.",
+    "No human decisions were made; imported proposals are an unapproved fixture.",
+    "No axe, screen-reader or assistive-technology test was run.",
+    "The workflow uses a synthetic proposal fixture and does not call a model."
+  ]
+}

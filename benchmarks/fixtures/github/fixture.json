@@ -1,0 +1,86 @@
+{
+  "schema_version": "1.0.0",
+  "description": "Synthetic GitHub API fixture for the controlled FASTER browser benchmark. No real repository is contacted.",
+  "repository": {
+    "owner": "faster-benchmark",
+    "repo": "fixture",
+    "url": "https://github.com/faster-benchmark/fixture",
+    "ref": "main",
+    "commitSha": "1111111111111111111111111111111111111111",
+    "treeSha": "2222222222222222222222222222222222222222"
+  },
+  "metadata": {
+    "name": "fixture",
+    "description": "Deterministic fixture repository for FASTER browser resource benchmarks.",
+    "default_branch": "main",
+    "topics": ["benchmark", "accessibility", "security"],
+    "license": {"spdx_id": "MIT", "name": "MIT License"},
+    "language": "JavaScript",
+    "archived": false,
+    "stargazers_count": 42,
+    "forks_count": 7,
+    "updated_at": "2026-11-20T00:00:00Z",
+    "homepage": "https://example.invalid/faster-fixture",
+    "html_url": "https://github.com/faster-benchmark/fixture"
+  },
+  "files": {
+    "README.md": "# FASTER benchmark fixture\n\nThis repository describes an accessible review workflow.\n\n## Accessibility\n\nKeyboard navigation and an accessible name for every control are required.\nScreen reader users need meaningful headings and contrast.\n\n## Security\n\nA threat model and vulnerability disclosure process are documented.\n\n## Internationalization\n\nTranslation and localization guidance uses Unicode and locale-aware formatting.\n\n## Privacy\n\nPersonal data retention is described; telemetry is not collected by default.\n\n## Architecture\n\nThe API and service architecture are documented for interoperability.\n\n## Sustainability\n\nEnergy use and performance are measured with a documented boundary.\n",
+    "docs/accessibility.md": "# Accessibility notes\n\nKeyboard navigation follows a visible focus order.\nThe accessible name and semantic HTML are checked for each control.\nContrast and reduced motion are supported.\n\nThis page does not support forced colors in the legacy widget.\n",
+    "docs/security.md": "# Security notes\n\nThe threat model covers authentication and trust boundaries.\nA vulnerability disclosure process is documented.\nSecurity review is required before release.\n\nThis project does not store credentials in source files.\n",
+    "docs/architecture.md": "# Architecture\n\nThe service exposes an API and uses caching by immutable content hash.\nThe architecture separates review decision records from AI suggestions.\nInteroperability is documented with source links.\n",
+    "package.json": "{\n  \"name\": \"faster-fixture\",\n  \"version\": \"1.0.0\",\n  \"description\": \"Benchmark fixture\",\n  \"scripts\": {\"test\": \"node --test\"}\n}\n",
+    "src/index.js": "export function accessibleName(control) {\n  return control.getAttribute('aria-label') || control.textContent.trim();\n}\n\nexport function focusOrder(nodes) {\n  return [...nodes].sort((a, b) => Number(a.tabIndex || 0) - Number(b.tabIndex || 0));\n}\n"
+  },
+  "issues": [
+    {
+      "number": 101,
+      "title": "Keyboard focus is lost in the dialog",
+      "body": "Keyboard navigation loses focus when the dialog closes. Screen reader users need a stable focus return. Accessibility issue label.",
+      "html_url": "https://github.com/faster-benchmark/fixture/issues/101",
+      "state": "open",
+      "labels": [{"name": "accessibility"}, {"name": "bug"}],
+      "created_at": "2026-11-01T00:00:00Z",
+      "updated_at": "2026-11-02T00:00:00Z",
+      "comments": 2
+    },
+    {
+      "number": 102,
+      "title": "Document privacy retention",
+      "body": "The privacy policy should describe personal data retention and telemetry. Security and privacy review requested.",
+      "html_url": "https://github.com/faster-benchmark/fixture/issues/102",
+      "state": "open",
+      "labels": [{"name": "privacy"}, {"name": "documentation"}],
+      "created_at": "2026-11-03T00:00:00Z",
+      "updated_at": "2026-11-04T00:00:00Z",
+      "comments": 1
+    }
+  ],
+  "pulls": [
+    {
+      "number": 201,
+      "title": "Add accessible names and keyboard guidance",
+      "body": "This merged pull request adds accessible name guidance, keyboard tests and a focus order check.",
+      "html_url": "https://github.com/faster-benchmark/fixture/pull/201",
+      "state": "closed",
+      "merged_at": "2026-11-05T00:00:00Z",
+      "draft": false,
+      "labels": [{"name": "accessibility"}],
+      "created_at": "2026-11-01T00:00:00Z",
+      "updated_at": "2026-11-05T00:00:00Z",
+      "comments": 3
+    },
+    {
+      "number": 202,
+      "title": "Draft: add resource measurement notes",
+      "body": "An unmerged draft proposes energy and performance measurement notes. It is not normative and must not be treated as merged.",
+      "html_url": "https://github.com/faster-benchmark/fixture/pull/202",
+      "state": "open",
+      "merged_at": null,
+      "draft": true,
+      "labels": [{"name": "sustainability"}],
+      "created_at": "2026-11-06T00:00:00Z",
+      "updated_at": "2026-11-07T00:00:00Z",
+      "comments": 1
+    }
+  ]
+}

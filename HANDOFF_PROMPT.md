@@ -1,5 +1,7 @@
 # Copy this into your coding AI
 
+> Historical implementation prompt. For the current v0.6.0 state, see `HANDOFF.md`.
+
 Extend the attached Repository Review Assistant ZIP in small tested phases.
 
 **Read first:** `START_HERE.md`, `README.md`, `AGENTS.md`, and the complete `docs/IMPLEMENTATION_PROMPT.md`. Then read its linked architecture, data model, AI/WebMCP, governance, security, UX and validation documentation.

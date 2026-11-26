@@ -1,0 +1,282 @@
+
+> faster@0.3.0 check
+> npm run validate && npm test
+
+
+> faster@0.3.0 validate
+> node scripts/validate-data.mjs
+
+general (0.2.0): valid 6 areas, 20 questions, 20 rules.
+w3c-horizontal-starter (0.1.0): valid 6 areas, 22 questions, 22 rules.
+
+> faster@0.3.0 test
+> node --test tests/*.test.mjs
+
+TAP version 13
+# Subtest: Pilot evaluation reproduces the recorded precision and recall
+ok 1 - Pilot evaluation reproduces the recorded precision and recall
+  ---
+  duration_ms: 3.563708
+  type: 'test'
+  ...
+# Subtest: AI proposals are checked for IDs and repository binding
+ok 2 - AI proposals are checked for IDs and repository binding
+  ---
+  duration_ms: 0.782167
+  type: 'test'
+  ...
+# Subtest: Markdown sections, normative language and negation are hints, not outcomes
+ok 3 - Markdown sections, normative language and negation are hints, not outcomes
+  ---
+  duration_ms: 2.720542
+  type: 'test'
+  ...
+# Subtest: Repeated issue boilerplate is deduplicated without losing its sources
+ok 4 - Repeated issue boilerplate is deduplicated without losing its sources
+  ---
+  duration_ms: 0.787917
+  type: 'test'
+  ...
+# Subtest: Prompt-injection text remains untrusted evidence and cannot change an answer
+ok 5 - Prompt-injection text remains untrusted evidence and cannot change an answer
+  ---
+  duration_ms: 0.385208
+  type: 'test'
+  ...
+# Subtest: Discovery and source retrieval are bounded and preserve provenance
+ok 6 - Discovery and source retrieval are bounded and preserve provenance
+  ---
+  duration_ms: 24.322208
+  type: 'test'
+  ...
+# Subtest: A bounded 429 retry succeeds when Retry-After is short
+ok 7 - A bounded 429 retry succeeds when Retry-After is short
+  ---
+  duration_ms: 2.910709
+  type: 'test'
+  ...
+# Subtest: A primary rate-limit failure is reported with reset guidance
+ok 8 - A primary rate-limit failure is reported with reset guidance
+  ---
+  duration_ms: 12.154042
+  type: 'test'
+  ...
+# Subtest: Immutable tree and blob responses are cached without caching mutable discussions
+ok 9 - Immutable tree and blob responses are cached without caching mutable discussions
+  ---
+  duration_ms: 1.542458
+  type: 'test'
+  ...
+# Subtest: Discovery can be scoped to a monorepo subdirectory
+ok 10 - Discovery can be scoped to a monorepo subdirectory
+  ---
+  duration_ms: 0.41325
+  type: 'test'
+  ...
+# Subtest: General pack is the default and not tied to a standards organization
+ok 11 - General pack is the default and not tied to a standards organization
+  ---
+  duration_ms: 0.677291
+  type: 'test'
+  ...
+# Subtest: Every pack declares a version matching its data files
+ok 12 - Every pack declares a version matching its data files
+  ---
+  duration_ms: 1.17625
+  type: 'test'
+  ...
+# Subtest: W3C preparation pack is optional and has five formal areas plus experimental sustainability
+ok 13 - W3C preparation pack is optional and has five formal areas plus experimental sustainability
+  ---
+  duration_ms: 0.141625
+  type: 'test'
+  ...
+# Subtest: GitHub URL validation forbids offsite URLs and extra paths
+ok 14 - GitHub URL validation forbids offsite URLs and extra paths
+  ---
+  duration_ms: 4.038083
+  type: 'test'
+  ...
+# Subtest: Safe refs and deterministic selection
+ok 15 - Safe refs and deterministic selection
+  ---
+  duration_ms: 1.293
+  type: 'test'
+  ...
+# Subtest: Evidence is a candidate with pinned source, not automatically met
+ok 16 - Evidence is a candidate with pinned source, not automatically met
+  ---
+  duration_ms: 3.726667
+  type: 'test'
+  ...
+# Subtest: Review action is explicit, separate from AI suggestion
+ok 17 - Review action is explicit, separate from AI suggestion
+  ---
+  duration_ms: 0.95075
+  type: 'test'
+  ...
+# Subtest: AI proposal references must be actual evidence IDs
+ok 18 - AI proposal references must be actual evidence IDs
+  ---
+  duration_ms: 0.285709
+  type: 'test'
+  ...
+# Subtest: Markdown retains commit, state, source and human rationale
+ok 19 - Markdown retains commit, state, source and human rationale
+  ---
+  duration_ms: 0.620167
+  type: 'test'
+  ...
+# Subtest: Optional relative document is prioritized; traversal is rejected
+ok 20 - Optional relative document is prioritized; traversal is rejected
+  ---
+  duration_ms: 0.219292
+  type: 'test'
+  ...
+# Subtest: Review tracks generic preset, scoping metadata, discussions and provenance
+ok 21 - Review tracks generic preset, scoping metadata, discussions and provenance
+  ---
+  duration_ms: 1.213875
+  type: 'test'
+  ...
+# Subtest: Extensionless conventional documents and additional text formats are discovered
+ok 22 - Extensionless conventional documents and additional text formats are discovered
+  ---
+  duration_ms: 7.62775
+  type: 'test'
+  ...
+# Subtest: Review preserves and exports the question-pack version
+ok 23 - Review preserves and exports the question-pack version
+  ---
+  duration_ms: 0.554416
+  type: 'test'
+  ...
+# Subtest: Inventory reports discovered, selected and skipped files with reasons
+ok 24 - Inventory reports discovered, selected and skipped files with reasons
+  ---
+  duration_ms: 0.227292
+  type: 'test'
+  ...
+# Subtest: Project type suggestions are evidence-based and remain unconfirmed
+ok 25 - Project type suggestions are evidence-based and remain unconfirmed
+  ---
+  duration_ms: 0.671375
+  type: 'test'
+  ...
+# Subtest: Multiple rules for one question are merged
+ok 26 - Multiple rules for one question are merged
+  ---
+  duration_ms: 0.467125
+  type: 'test'
+  ...
+# Subtest: Evidence diversity keeps discussion counterevidence and merged-PR state
+ok 27 - Evidence diversity keeps discussion counterevidence and merged-PR state
+  ---
+  duration_ms: 0.428292
+  type: 'test'
+  ...
+# Subtest: AI prompt truncation is structural and remains valid JSON
+ok 28 - AI prompt truncation is structural and remains valid JSON
+  ---
+  duration_ms: 13.410875
+  type: 'test'
+  ...
+# Subtest: Review records retrieval time and inventory coverage
+ok 29 - Review records retrieval time and inventory coverage
+  ---
+  duration_ms: 0.17325
+  type: 'test'
+  ...
+# Subtest: Word-boundary matching avoids substring false positives and flags negation
+ok 30 - Word-boundary matching avoids substring false positives and flags negation
+  ---
+  duration_ms: 0.383625
+  type: 'test'
+  ...
+# Subtest: Saved-review validation rejects malformed evidence and accepts a minimal review
+ok 31 - Saved-review validation rejects malformed evidence and accepts a minimal review
+  ---
+  duration_ms: 0.463208
+  type: 'test'
+  ...
+# Subtest: Decisions can record AI origin and render provenance in Markdown
+ok 32 - Decisions can record AI origin and render provenance in Markdown
+  ---
+  duration_ms: 0.14275
+  type: 'test'
+  ...
+# Subtest: A monorepo scope limits the inventory without losing counts
+ok 33 - A monorepo scope limits the inventory without losing counts
+  ---
+  duration_ms: 0.133833
+  type: 'test'
+  ...
+# Subtest: Published/documentation links are extracted as unverified candidates
+ok 34 - Published/documentation links are extracted as unverified candidates
+  ---
+  duration_ms: 0.631083
+  type: 'test'
+  ...
+# Subtest: The results heading is focusable after a scan
+ok 35 - The results heading is focusable after a scan
+  ---
+  duration_ms: 0.409917
+  type: 'test'
+  ...
+# Subtest: Muted text uses a contrast-safe token and file inputs can reflow
+ok 36 - Muted text uses a contrast-safe token and file inputs can reflow
+  ---
+  duration_ms: 0.186834
+  type: 'test'
+  ...
+# Subtest: The deployed page offers the AGPL source
+ok 37 - The deployed page offers the AGPL source
+  ---
+  duration_ms: 0.760333
+  type: 'test'
+  ...
+# Subtest: The discovery inventory is present and focusable
+ok 38 - The discovery inventory is present and focusable
+  ---
+  duration_ms: 0.28575
+  type: 'test'
+  ...
+# Subtest: The reviewer identity field is present
+ok 39 - The reviewer identity field is present
+  ---
+  duration_ms: 0.134875
+  type: 'test'
+  ...
+# Subtest: The monorepo scope field is present
+ok 40 - The monorepo scope field is present
+  ---
+  duration_ms: 0.138125
+  type: 'test'
+  ...
+# Subtest: The published-link results panel is present
+ok 41 - The published-link results panel is present
+  ---
+  duration_ms: 0.161542
+  type: 'test'
+  ...
+# Subtest: No WebMCP is a supported, non-blocking browser state
+ok 42 - No WebMCP is a supported, non-blocking browser state
+  ---
+  duration_ms: 1.107334
+  type: 'test'
+  ...
+# Subtest: Browser WebMCP registers expanded read-only, structured tools
+ok 43 - Browser WebMCP registers expanded read-only, structured tools
+  ---
+  duration_ms: 1.837125
+  type: 'test'
+  ...
+1..43
+# tests 43
+# suites 0
+# pass 43
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 113.964125

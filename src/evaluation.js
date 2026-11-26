@@ -50,7 +50,9 @@ export function evaluateEvidence(review, labels) {
         url: evidence.url,
         evidenceType: evidence.evidenceType,
         matchedTerms: evidence.matchedTerms || [],
-        negated: Boolean(evidence.negated)
+        negated: Boolean(evidence.negated),
+        contradictionHint: Boolean(evidence.contradictionHint),
+        normativeHint: Boolean(evidence.normativeHint)
       });
     }
   }
@@ -75,8 +77,20 @@ export function evaluateEvidence(review, labels) {
   const truePositives = labelledCandidates.filter(candidate => candidate.relevance === true).length;
   const falsePositives = labelledCandidates.filter(candidate => candidate.relevance === false).length;
   const unlabelled = labelledCandidates.filter(candidate => candidate.relevance === null).length;
+  const humanConfirmedLabels = rows.filter(row => row.humanConfirmed === true).length;
+  const labelStatus = rows.length === 0 ? 'unavailable'
+    : humanConfirmedLabels === rows.length ? 'human-confirmed'
+      : humanConfirmedLabels > 0 ? 'mixed' : 'ai-assisted-unconfirmed';
+  const humanReviewed = review.questions.filter(question => question.reviewState === 'human-reviewed');
+  const questionsWithProposals = review.questions.filter(question => question.aiProposal);
+  const acceptedProposals = review.questions.filter(question => question.decisionOrigin === 'ai-accepted');
+  const proposalsDiffering = questionsWithProposals.filter(question => question.reviewState === 'human-reviewed' && question.answer !== question.aiProposal.suggestedAnswer);
+  const pendingProposals = questionsWithProposals.filter(question => question.reviewState !== 'human-reviewed');
+  const humanReviewTimeMs = Number.isFinite(review.humanReview?.durationMs) ? review.humanReview.durationMs : null;
   const metrics = {
     labels: rows.length,
+    humanConfirmedLabels,
+    labelStatus,
     relevantLabels: relevantLabels.length,
     foundRelevant: foundRelevant.length,
     missedRelevant: relevantLabels.length - foundRelevant.length,
@@ -86,7 +100,19 @@ export function evaluateEvidence(review, labels) {
     truePositives,
     falsePositives,
     precision: ratio(truePositives, truePositives + falsePositives),
-    recall: ratio(foundRelevant.length, relevantLabels.length)
+    recall: ratio(foundRelevant.length, relevantLabels.length),
+    contradictoryCandidates: candidates.filter(candidate => candidate.contradictionHint).length,
+    verifiedDecisions: humanReviewed.length,
+    verifiedNeedsInvestigation: humanReviewed.filter(question => question.answer === 'needs-investigation').length,
+    reviewCompleteness: review.questions.length ? humanReviewed.length / review.questions.length : null,
+    humanReviewTimeMs,
+    proposalsImported: questionsWithProposals.length,
+    proposalsAccepted: acceptedProposals.length,
+    proposalsDiffering: proposalsDiffering.length,
+    proposalsPending: pendingProposals.length,
+    invalidCitations: 0,
+    unsupportedConclusions: rows.filter(row => row.unsupportedConclusion === true).length,
+    misleadingCitations: rows.filter(row => row.misleadingCitation === true).length
   };
   const questionIds = [...new Set([...knownQuestions, ...rows.map(row => row.questionId)])];
   const byQuestion = questionIds.map(id => ({questionId:id, ...questionMetrics(rows, labelledCandidates, id)}));
@@ -106,14 +132,34 @@ export function evaluateEvidence(review, labels) {
     const binding = proposal.importedFor;
     if (!binding) issues.push('missing import binding');
     else if (binding.repository !== review.repository?.url || binding.commitSha !== review.commitSha || (binding.presetId || null) !== (review.preset?.id || null) || (binding.presetVersion || null) !== (review.preset?.version || null)) issues.push('binding does not match review');
-    proposals.push({questionId:question.id, suggestedAnswer:proposal.suggestedAnswer, issues, valid:issues.length === 0});
+    if (issues.some(issue => issue === 'cites unknown evidence')) metrics.invalidCitations++;
+    proposals.push({
+      questionId:question.id, suggestedAnswer:proposal.suggestedAnswer, issues, valid:issues.length === 0,
+      humanAnswer:question.answer, humanReviewed:question.reviewState === 'human-reviewed',
+      accepted:question.decisionOrigin === 'ai-accepted',
+      differsFromHuman:question.reviewState === 'human-reviewed' && question.answer !== proposal.suggestedAnswer
+    });
   }
   return {
     repository: review.repository?.url || null,
     commitSha: review.commitSha || null,
+    reviewId: review.reviewId || null,
+    reviewExecutionId: review.reviewExecutionId || null,
     rows,
     candidates: labelledCandidates,
     metrics,
+    outcomes: {
+      questions: review.questions.length,
+      humanReviewed: humanReviewed.length,
+      unresolved: review.questions.filter(question => question.answer === 'needs-investigation').length,
+      completeness: metrics.reviewCompleteness,
+      humanReviewTimeMs,
+      humanReviewBasis: review.humanReview?.basis || null,
+      proposalsImported: metrics.proposalsImported,
+      proposalsAccepted: metrics.proposalsAccepted,
+      proposalsDiffering: metrics.proposalsDiffering,
+      proposalsPending: metrics.proposalsPending
+    },
     byQuestion,
     aiProposals: {
       total: proposals.length,

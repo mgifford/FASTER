@@ -1,0 +1,80 @@
+{
+  "schema_version": "1.0.0",
+  "mode": "deterministic-faster",
+  "label": "Deterministic FASTER",
+  "state": "partial",
+  "target": {
+    "repository": "https://github.com/faster-benchmark/fixture",
+    "commit_sha": "1111111111111111111111111111111111111111",
+    "pack": "general",
+    "fixture": {
+      "repository": "https://github.com/faster-benchmark/fixture",
+      "commit_sha": "1111111111111111111111111111111111111111",
+      "tree_sha": "2222222222222222222222222222222222222222",
+      "files": 6,
+      "document_files": 4,
+      "code_files": 2,
+      "issues": 2,
+      "pull_requests": 2,
+      "bytes": 1755
+    }
+  },
+  "quality": {
+    "precision": null,
+    "recall": null,
+    "labels": null,
+    "relevant": null,
+    "found": null,
+    "missed": null,
+    "false_positives": null,
+    "invalid_citations": null,
+    "unsupported_conclusions": null,
+    "misleading_citations": null,
+    "contradictory_candidates": null,
+    "label_status": "unavailable",
+    "human_confirmed": false
+  },
+  "outcomes": {
+    "questions": 20,
+    "human_reviewed": 0,
+    "unresolved": null,
+    "completeness": 0,
+    "proposals_imported": 1,
+    "proposals_accepted": null,
+    "proposals_differing": null,
+    "proposals_pending": null,
+    "human_review_time_ms": null,
+    "human_review_basis": null
+  },
+  "resources": {
+    "github_requests": 9,
+    "documents_retrieved": 4,
+    "evidence_candidates": 50,
+    "evidence_processing_ms": 17.19999998807907,
+    "workflow_steps_ms": {
+      "page_load_ms": 47.953,
+      "discovery_ms": 135.679,
+      "analysis_ms": 146.188,
+      "prompt_ms": 33.945,
+      "proposal_import_ms": 39.035,
+      "export_ms": 30.713
+    },
+    "ai_requests": 0,
+    "tokens": null,
+    "remote_inference_energy_wh": null,
+    "local_energy_wh": null,
+    "measurement_coverage": "deterministic-workflow-only"
+  },
+  "functional_units": {
+    "energy_per_human_verified_decision_wh": null,
+    "basis": "unavailable",
+    "coverage": null
+  },
+  "source": "evaluations/resources/browser-benchmark.json",
+  "limitations": [
+    "Synthetic fixture, not a real repository sample.",
+    "Wall-clock workflow timings only; no CPU time, energy or remote inference.",
+    "No human decisions and no human-confirmed quality labels.",
+    "One imported AI proposal fixture was not accepted; it is not a verified decision."
+  ]
+}

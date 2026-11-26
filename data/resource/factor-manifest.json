@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0.0",
+  "updated_at": "2026-11-25",
+  "datasets": [
+    {
+      "id": "cleer-dashboard-v1",
+      "kind": "cleer-session",
+      "bundled": false,
+      "source": "https://github.com/sustainableaigroup/CLEER",
+      "schema_version": "1.1.0",
+      "data_updated": "2026-09-29",
+      "dataset_sha256": "6235ead80bab89a5472874f1679839e5a833ae06719c440ad5aea1ff58a33f70",
+      "license": "CC BY-NC 4.0",
+      "methodology": "CLEER-Text-0926",
+      "note": "Not redistributed with FASTER. CC BY-NC 4.0 data is imported locally by the user; commercial use needs separate permission. CLEER publishes per-session figures only, not per-token intensities."
+    },
+    {
+      "id": "synthetic-token-intensity",
+      "kind": "token-intensity",
+      "bundled": true,
+      "path": "data/resource/examples/synthetic-token-intensity.json",
+      "license": "AGPL-3.0-only",
+      "note": "Synthetic coefficients for tests and interface demonstrations. They are not measurements, CLEER data, EcoLogits data or an environmental estimate for any real model."
+    }
+  ],
+  "notes": [
+    "Do not add CLEER and another provider's estimate for the same inference workload.",
+    "Do not derive per-token coefficients by dividing a CLEER session total by token counts; those counts are not published.",
+    "A factor dataset must carry its source, version, license, units and boundary."
+  ]
+}

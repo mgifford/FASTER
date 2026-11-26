@@ -24,7 +24,7 @@
     <h2 id="intake-heading">1. Select a repository</h2>
     <form id="intake-form">
       <div class="form-grid">
-        <div><label for="repository">Public GitHub repository URL</label><input id="repository" type="url" placeholder="https://github.com/owner/repo" required pattern="https://github\.com/[^/]+/[^/]+/?" aria-describedby="repo-help"><p class="help" id="repo-help">Enter the repository root, not an individual file. Public repositories only.</p></div>
+        <div><label for="repository">Public GitHub repository URL</label><input id="repository" type="url" placeholder="https://github.com/owner/repo" required pattern="https://github\.com/[^\/]+/[^\/]+/?" aria-describedby="repo-help"><p class="help" id="repo-help">Enter the repository root, not an individual file. Public repositories only.</p></div>
         <div><label for="ref">Branch, tag or commit (optional)</label><input id="ref" placeholder="Default branch"><p class="help">Leaving this blank selects the repository default branch. Evidence links will use the resolved commit SHA.</p></div>
       </div>
       <div class="form-grid">
@@ -83,6 +83,12 @@
       <p id="repo-summary"></p><p id="snapshot-label" class="help"></p>
       <details id="published-details" hidden><summary>Published/documentation links found in sources</summary><p class="help">Candidate links extracted from the selected sources; canonical status and current content are not verified.</p><ul id="published-links"></ul></details>
       <div id="counts" class="stats" aria-live="polite"></div>
+      <div class="review-timing">
+        <h3>Optional review session timing</h3>
+        <p class="help">Wall-clock time between Start and Finish. It is a session observation, not an energy measurement or a pure task-time estimate.</p>
+        <div class="actions"><button id="review-timer-start" type="button" class="secondary">Start review timing</button><button id="review-timer-finish" type="button" class="secondary" disabled>Finish review timing</button></div>
+        <p id="review-timer-status" class="status" role="status" aria-live="polite"></p>
+      </div>
       <div class="form-grid">
         <div><label for="area-filter">Review area</label><select id="area-filter"><option value="all">All selected areas</option></select></div>
         <div><label for="status-filter">Question status</label><select id="status-filter"><option value="all">All questions</option><option value="needs-investigation">Needs investigation</option><option value="met">Met</option><option value="not-met">Not met</option><option value="not-applicable">Not applicable</option></select></div>
@@ -102,6 +108,19 @@
       <div class="actions"><button id="download-json" type="button">Download review JSON</button><button id="download-md" type="button" class="secondary">Download GitHub Markdown</button></div>
       <p class="help">All conclusions remain drafts. Publishing an issue, claiming conformance, or submitting a formal review requires separate human approval outside this starter.</p>
       <details><summary>Coverage and limitations</summary><ul id="limitations"></ul></details>
+    </section>
+    <section id="resource-panel" class="panel" aria-labelledby="resource-heading">
+      <h2 id="resource-heading">6. Resource accounting (optional)</h2>
+      <p class="help">Metadata-only counters and imported measurements. No prompt text, model response, reviewer identity or local path is stored here. Resource evidence cannot change a review answer.</p>
+      <div id="resource-summary"></div>
+      <p id="resource-status" class="status" role="status" aria-live="polite">No resource evidence imported.</p>
+      <details><summary>Measurement limitations</summary><ul id="resource-limitations"></ul></details>
+      <div class="actions"><button id="download-resource" type="button" class="secondary">Download sanitized resource evidence JSON</button></div>
+      <div class="form-grid">
+        <div><label for="import-ai-usage">Import AI usage records (JSON)</label><input id="import-ai-usage" type="file" accept=".json,application/json"><p class="help">Provider-neutral usage records are normalized locally. No model call is made.</p></div>
+        <div><label for="import-codecarbon">Import CodeCarbon CSV</label><input id="import-codecarbon" type="file" accept=".csv,text/csv"><p class="help">Optional local measurement output. Python is not required to import it.</p></div>
+        <div><label for="import-factors">Import factor dataset (JSON)</label><input id="import-factors" type="file" accept=".json,application/json"><p class="help">Local CLEER or token-intensity dataset. It is not uploaded or stored in the review. CLEER data is CC BY-NC 4.0; keep it local.</p></div>
+      </div>
     </section>
   </section>
   <section class="panel" aria-labelledby="resume-heading"><h2 id="resume-heading">Open a saved review</h2><label for="load-review">Previously exported review JSON</label><input id="load-review" type="file" accept=".json,application/json"><p class="help">Review data stays in this browser session. Nothing is uploaded to a server.</p></section>

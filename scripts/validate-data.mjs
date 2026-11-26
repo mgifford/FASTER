@@ -1,11 +1,14 @@
 import {readFileSync} from 'node:fs';
 import {join, dirname, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {normalizeAIUsage, normalizeCodeCarbonRows} from '../src/resource-evidence.js';
+import {validateCleerDataset, validateTokenIntensityDataset} from '../src/cleer-estimator.js';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
-const read = relative => {
-  if (!/^data\/[a-z0-9/_-]+\.json$/.test(relative)) throw Error(`Invalid pack file path: ${relative}`);
-  return JSON.parse(readFileSync(join(root,relative),'utf8'));
+const readText = relative => {
+  if (!/^data\/[a-z0-9/_-]+\.(json|csv)$/.test(relative)) throw Error(`Invalid data file path: ${relative}`);
+  return readFileSync(join(root,relative),'utf8');
 };
+const read = relative => JSON.parse(readText(relative));
 const registry=read('data/presets.json');
 if (!Array.isArray(registry.presets)||!registry.presets.length)throw Error('No review packs');
 const presetIds=new Set();
@@ -35,3 +38,46 @@ for(const preset of registry.presets){
   }
   console.log(`${preset.id} (${preset.version}): valid ${areas.size} areas, ${ids.size} questions, ${ruleIds.size} rules.`);
 }
+
+// Application metadata and version consistency.
+const pkg=JSON.parse(readFileSync(join(root,'package.json'),'utf8'));
+const appMeta=read('data/app-meta.json');
+if(!/^\d+\.\d+\.\d+/.test(appMeta.version))throw Error('data/app-meta.json has no valid version');
+if(appMeta.version!==pkg.version)throw Error(`app-meta version ${appMeta.version} does not match package version ${pkg.version}`);
+if(typeof appMeta.revision!=='string'||!appMeta.revision)throw Error('app-meta revision is required');
+console.log(`app ${appMeta.version} (${appMeta.revision}): metadata valid.`);
+
+// Resource evidence schema and factor manifest.
+read('data/resource/schema.json');
+const manifest=read('data/resource/factor-manifest.json');
+if(manifest.schema_version!=='1.0.0'||!Array.isArray(manifest.datasets)||!manifest.datasets.length)throw Error('Invalid resource factor manifest');
+for(const dataset of manifest.datasets){
+  if(!dataset.id||!dataset.kind||!dataset.license)throw Error(`Factor dataset ${dataset.id || '(unknown)'} is missing id, kind or license`);
+  if(dataset.kind==='cleer-session'){
+    if(dataset.bundled!==false)throw Error('CLEER data must not be bundled because its license is CC BY-NC 4.0');
+    if(!dataset.source)throw Error('CLEER factor entry needs a source URL');
+  }
+  if(dataset.bundled&&dataset.path){
+    if(dataset.kind==='token-intensity'){
+      const text=readText(dataset.path);
+      const validation=validateTokenIntensityDataset(JSON.parse(text),{rawText:text});
+      if(!validation.ok)throw Error(`Bundled token-intensity dataset ${dataset.id} is invalid: ${validation.errors[0]}`);
+    }
+  }
+}
+console.log(`resource manifest: ${manifest.datasets.length} dataset(s), no bundled CLEER data.`);
+
+// Synthetic examples must stay clearly synthetic and parseable.
+const syntheticUsage=read('data/resource/examples/synthetic-ai-usage.json');
+if(!Array.isArray(syntheticUsage)||!syntheticUsage.length)throw Error('Synthetic AI usage example is empty');
+for(const record of syntheticUsage){
+  const event=normalizeAIUsage(record,{reviewExecutionId:'rex-synthetic-validation',reviewId:'rv-synthetic-validation'});
+  if(event.event_type!=='ai-usage'||event.tokens.basis!=='provider-reported')throw Error('Synthetic AI usage example did not normalize');
+}
+const csvText=readText('data/resource/examples/synthetic-codecarbon-emissions.csv');
+const carbon=normalizeCodeCarbonRows(csvText,{reviewExecutionId:'rex-synthetic-validation'});
+if(!carbon.events.length)throw Error('Synthetic CodeCarbon CSV did not import');
+const cleerText=readText('data/resource/examples/synthetic-cleer-models.json');
+const cleerValidation=validateCleerDataset(JSON.parse(cleerText),{rawText:cleerText});
+if(!cleerValidation.ok)throw Error(`Synthetic CLEER-shaped fixture is invalid: ${cleerValidation.errors[0]}`);
+console.log(`synthetic examples: ${syntheticUsage.length} AI record(s), ${carbon.events.length} CodeCarbon row(s), ${cleerValidation.metadata.model_count} CLEER-shaped model(s).`);

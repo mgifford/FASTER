@@ -3,7 +3,12 @@
  * This is NOT the conventional MCP server transport. WebMCP callbacks return
  * ordinary structured JS values, not a backend MCP `content` envelope.
  */
-export async function registerWebMCP(getReview, getPresetRegistry = () => [], { onActivity } = {}) {
+import { byteLength, stableStringify } from './resource-ids.js';
+import { webmcpInvocationKey } from './resource-telemetry.js';
+
+const nowMs = () => (typeof performance !== 'undefined' && typeof performance.now === 'function' ? performance.now() : Date.now());
+
+export async function registerWebMCP(getReview, getPresetRegistry = () => [], { onActivity, telemetry = null } = {}) {
   const context = document.modelContext;
   const tools = [
     {
@@ -153,6 +158,39 @@ export async function registerWebMCP(getReview, getPresetRegistry = () => [], { 
     }
   ];
   const toolInfo = tools.map(tool => ({name:tool.name, title:tool.title, description:tool.description}));
+  const instrumented = tools.map(tool => ({
+    ...tool,
+    async execute(input = {}) {
+      const startedAt = nowMs();
+      const review = getReview();
+      const key = telemetry ? webmcpInvocationKey({tool:tool.name, input, review}) : null;
+      const inputBytes = telemetry ? byteLength(stableStringify(input)) : null;
+      let result;
+      let success = true;
+      try {
+        result = await tool.execute(input);
+        return result;
+      } catch (err) {
+        success = false;
+        throw err;
+      } finally {
+        if (telemetry) {
+          try {
+            const outputBytes = result === undefined ? null : byteLength(stableStringify(result));
+            const evidenceItems = Array.isArray(result?.evidence) ? result.evidence.length
+              : Array.isArray(result?.candidates) ? result.candidates.length
+                : Array.isArray(result?.questions) ? result.questions.length : null;
+            const truncated = Boolean(result?.omitted > 0)
+              || (Array.isArray(result?.filesInspected) && result.filesInspected.length >= 50);
+            telemetry.recordWebmcp({
+              tool:tool.name, questionId:input?.questionId || null, durationMs:nowMs() - startedAt,
+              inputBytes, outputBytes, evidenceItems, success, truncated, key
+            });
+          } catch { /* telemetry must never break a tool */ }
+        }
+      }
+    }
+  }));
   if (!context?.registerTool) return {available:false, reason:'WebMCP is not available in this browser.', tools:[], toolInfo};
   const controller = new AbortController();
   const activity = message => { try { onActivity?.(message); } catch {} };
@@ -163,7 +201,7 @@ export async function registerWebMCP(getReview, getPresetRegistry = () => [], { 
     context.addEventListener('toolchange', changed);
   }
   try {
-    for (const tool of tools) await context.registerTool(tool, {signal:controller.signal});
+    for (const tool of instrumented) await context.registerTool(tool, {signal:controller.signal});
     return {
       available:true, tools:tools.map(tool => tool.name), toolInfo,
       cleanup:() => {

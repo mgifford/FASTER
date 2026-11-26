@@ -1,0 +1,399 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at": "2026-11-25T20:23:56.470Z",
+  "status": "partial",
+  "targets": [
+    "https://github.com/faster-benchmark/fixture@1111111111111111111111111111111111111111"
+  ],
+  "target_consistent": true,
+  "modes": [
+    {
+      "id": "manual",
+      "label": "Manual review",
+      "state": "unavailable",
+      "target": null,
+      "label_status": "unavailable",
+      "human_confirmed": false,
+      "source": null
+    },
+    {
+      "id": "deterministic-faster",
+      "label": "Deterministic FASTER",
+      "state": "partial",
+      "target": {
+        "repository": "https://github.com/faster-benchmark/fixture",
+        "commit_sha": "1111111111111111111111111111111111111111",
+        "pack": "general",
+        "fixture": {
+          "repository": "https://github.com/faster-benchmark/fixture",
+          "commit_sha": "1111111111111111111111111111111111111111",
+          "tree_sha": "2222222222222222222222222222222222222222",
+          "files": 6,
+          "document_files": 4,
+          "code_files": 2,
+          "issues": 2,
+          "pull_requests": 2,
+          "bytes": 1755
+        }
+      },
+      "label_status": "unavailable",
+      "human_confirmed": false,
+      "source": "evaluations/resources/browser-benchmark.json"
+    },
+    {
+      "id": "prompt-based-ai",
+      "label": "AI prompt",
+      "state": "unavailable",
+      "target": null,
+      "label_status": "unavailable",
+      "human_confirmed": false,
+      "source": null
+    },
+    {
+      "id": "webmcp-assisted",
+      "label": "WebMCP-assisted",
+      "state": "unavailable",
+      "target": null,
+      "label_status": "unavailable",
+      "human_confirmed": false,
+      "source": null
+    },
+    {
+      "id": "local-ai",
+      "label": "Local AI",
+      "state": "unavailable",
+      "target": null,
+      "label_status": "unavailable",
+      "human_confirmed": false,
+      "source": null
+    }
+  ],
+  "metrics": {
+    "evidence_precision": {
+      "label": "Evidence precision",
+      "unit": "%",
+      "values": {
+        "manual": null,
+        "deterministic-faster": null,
+        "prompt-based-ai": null,
+        "webmcp-assisted": null,
+        "local-ai": null
+      },
+      "states": {
+        "manual": "unavailable",
+        "deterministic-faster": "unavailable",
+        "prompt-based-ai": "unavailable",
+        "webmcp-assisted": "unavailable",
+        "local-ai": "unavailable"
+      }
+    },
+    "evidence_recall": {
+      "label": "Evidence recall",
+      "unit": "%",
+      "values": {
+        "manual": null,
+        "deterministic-faster": null,
+        "prompt-based-ai": null,
+        "webmcp-assisted": null,
+        "local-ai": null
+      },
+      "states": {
+        "manual": "unavailable",
+        "deterministic-faster": "unavailable",
+        "prompt-based-ai": "unavailable",
+        "webmcp-assisted": "unavailable",
+        "local-ai": "unavailable"
+      }
+    },
+    "verified_decisions": {
+      "label": "Human-verified decisions",
+      "unit": "count",
+      "values": {
+        "manual": null,
+        "deterministic-faster": 0,
+        "prompt-based-ai": null,
+        "webmcp-assisted": null,
+        "local-ai": null
+      },
+      "states": {
+        "manual": "unavailable",
+        "deterministic-faster": "measured",
+        "prompt-based-ai": "unavailable",
+        "webmcp-assisted": "unavailable",
+        "local-ai": "unavailable"
+      }
+    },
+    "invalid_citations": {
+      "label": "Invalid citations",
+      "unit": "count",
+      "values": {
+        "manual": null,
+        "deterministic-faster": null,
+        "prompt-based-ai": null,
+        "webmcp-assisted": null,
+        "local-ai": null
+      },
+      "states": {
+        "manual": "unavailable",
+        "deterministic-faster": "unavailable",
+        "prompt-based-ai": "unavailable",
+        "webmcp-assisted": "unavailable",
+        "local-ai": "unavailable"
+      }
+    },
+    "unsupported_conclusions": {
+      "label": "Unsupported conclusions",
+      "unit": "count",
+      "values": {
+        "manual": null,
+        "deterministic-faster": null,
+        "prompt-based-ai": null,
+        "webmcp-assisted": null,
+        "local-ai": null
+      },
+      "states": {
+        "manual": "unavailable",
+        "deterministic-faster": "unavailable",
+        "prompt-based-ai": "unavailable",
+        "webmcp-assisted": "unavailable",
+        "local-ai": "unavailable"
+      }
+    },
+    "human_review_time_ms": {
+      "label": "Human review time",
+      "unit": "ms",
+      "values": {
+        "manual": null,
+        "deterministic-faster": null,
+        "prompt-based-ai": null,
+        "webmcp-assisted": null,
+        "local-ai": null
+      },
+      "states": {
+        "manual": "unavailable",
+        "deterministic-faster": "unavailable",
+        "prompt-based-ai": "unavailable",
+        "webmcp-assisted": "unavailable",
+        "local-ai": "unavailable"
+      }
+    },
+    "github_api_requests": {
+      "label": "GitHub API requests",
+      "unit": "count",
+      "values": {
+        "manual": null,
+        "deterministic-faster": 9,
+        "prompt-based-ai": null,
+        "webmcp-assisted": null,
+        "local-ai": null
+      },
+      "states": {
+        "manual": "unavailable",
+        "deterministic-faster": "measured",
+        "prompt-based-ai": "unavailable",
+        "webmcp-assisted": "unavailable",
+        "local-ai": "unavailable"
+      }
+    },
+    "ai_requests": {
+      "label": "AI requests",
+      "unit": "count",
+      "values": {
+        "manual": null,
+        "deterministic-faster": 0,
+        "prompt-based-ai": null,
+        "webmcp-assisted": null,
+        "local-ai": null
+      },
+      "states": {
+        "manual": "unavailable",
+        "deterministic-faster": "measured",
+        "prompt-based-ai": "unavailable",
+        "webmcp-assisted": "unavailable",
+        "local-ai": "unavailable"
+      }
+    },
+    "uncached_input_tokens": {
+      "label": "Uncached input tokens",
+      "unit": "tokens",
+      "values": {
+        "manual": null,
+        "deterministic-faster": null,
+        "prompt-based-ai": null,
+        "webmcp-assisted": null,
+        "local-ai": null
+      },
+      "states": {
+        "manual": "unavailable",
+        "deterministic-faster": "unavailable",
+        "prompt-based-ai": "unavailable",
+        "webmcp-assisted": "unavailable",
+        "local-ai": "unavailable"
+      }
+    },
+    "cache_creation_tokens": {
+      "label": "Cache-creation tokens",
+      "unit": "tokens",
+      "values": {
+        "manual": null,
+        "deterministic-faster": null,
+        "prompt-based-ai": null,
+        "webmcp-assisted": null,
+        "local-ai": null
+      },
+      "states": {
+        "manual": "unavailable",
+        "deterministic-faster": "unavailable",
+        "prompt-based-ai": "unavailable",
+        "webmcp-assisted": "unavailable",
+        "local-ai": "unavailable"
+      }
+    },
+    "cache_read_tokens": {
+      "label": "Cache-read tokens",
+      "unit": "tokens",
+      "values": {
+        "manual": null,
+        "deterministic-faster": null,
+        "prompt-based-ai": null,
+        "webmcp-assisted": null,
+        "local-ai": null
+      },
+      "states": {
+        "manual": "unavailable",
+        "deterministic-faster": "unavailable",
+        "prompt-based-ai": "unavailable",
+        "webmcp-assisted": "unavailable",
+        "local-ai": "unavailable"
+      }
+    },
+    "output_tokens": {
+      "label": "Output tokens",
+      "unit": "tokens",
+      "values": {
+        "manual": null,
+        "deterministic-faster": null,
+        "prompt-based-ai": null,
+        "webmcp-assisted": null,
+        "local-ai": null
+      },
+      "states": {
+        "manual": "unavailable",
+        "deterministic-faster": "unavailable",
+        "prompt-based-ai": "unavailable",
+        "webmcp-assisted": "unavailable",
+        "local-ai": "unavailable"
+      }
+    },
+    "local_energy_wh": {
+      "label": "Local energy",
+      "unit": "Wh",
+      "values": {
+        "manual": null,
+        "deterministic-faster": null,
+        "prompt-based-ai": null,
+        "webmcp-assisted": null,
+        "local-ai": null
+      },
+      "states": {
+        "manual": "unavailable",
+        "deterministic-faster": "unavailable",
+        "prompt-based-ai": "unavailable",
+        "webmcp-assisted": "unavailable",
+        "local-ai": "unavailable"
+      }
+    },
+    "remote_inference_energy_wh": {
+      "label": "Remote inference energy",
+      "unit": "Wh",
+      "values": {
+        "manual": null,
+        "deterministic-faster": null,
+        "prompt-based-ai": null,
+        "webmcp-assisted": null,
+        "local-ai": null
+      },
+      "states": {
+        "manual": "unavailable",
+        "deterministic-faster": "unavailable",
+        "prompt-based-ai": "unavailable",
+        "webmcp-assisted": "unavailable",
+        "local-ai": "unavailable"
+      }
+    },
+    "energy_per_verified_decision_wh": {
+      "label": "Energy per verified decision",
+      "unit": "Wh",
+      "values": {
+        "manual": null,
+        "deterministic-faster": null,
+        "prompt-based-ai": null,
+        "webmcp-assisted": null,
+        "local-ai": null
+      },
+      "states": {
+        "manual": "unavailable",
+        "deterministic-faster": "unavailable",
+        "prompt-based-ai": "unavailable",
+        "webmcp-assisted": "unavailable",
+        "local-ai": "unavailable"
+      }
+    },
+    "measurement_coverage": {
+      "label": "Measurement coverage",
+      "unit": "text",
+      "values": {
+        "manual": "unavailable",
+        "deterministic-faster": "deterministic-workflow-only",
+        "prompt-based-ai": "unavailable",
+        "webmcp-assisted": "unavailable",
+        "local-ai": "unavailable"
+      },
+      "states": {
+        "manual": "unavailable",
+        "deterministic-faster": "partial",
+        "prompt-based-ai": "unavailable",
+        "webmcp-assisted": "unavailable",
+        "local-ai": "unavailable"
+      }
+    }
+  },
+  "reference": {
+    "label": "Preserved 0.3.0 quality baseline (different target)",
+    "repository": "https://github.com/django/django",
+    "commit_sha": "c67d872765e05ebd009fadf7de8d834b01bae9e4",
+    "quality": {
+      "labels": 25,
+      "relevant_labels": 19,
+      "candidates": 20,
+      "found_relevant": 14,
+      "missed_relevant": 5,
+      "false_positives": 6,
+      "precision": 0.7,
+      "recall": 0.7368421052631579,
+      "ai_proposals": 0
+    },
+    "resources": {
+      "github_requests": null,
+      "documents_retrieved": null,
+      "cache_hits": null,
+      "webmcp_invocations": null,
+      "ai_requests": null,
+      "token_categories": null,
+      "remote_inference_energy_wh": null,
+      "local_energy_wh": null,
+      "local_emissions_gco2e": null,
+      "energy_per_verified_decision_wh": null,
+      "measurement_coverage": "unavailable",
+      "verified_decisions": null,
+      "reason": "FASTER 0.3.0 had no resource telemetry or energy measurement. Do not infer these values from elapsed time or request counts."
+    }
+  },
+  "limitations": [
+    "Modes with no record are shown as unavailable; unavailable is not zero.",
+    "AI-assisted labels remain unconfirmed until a human confirms them; their precision/recall cells are not measured human evidence.",
+    "No value is inferred from wall-clock time, GitHub requests, prompt bytes or WebMCP response bytes.",
+    "Local computing energy and remote inference energy are separate; neither is added to the other.",
+    "The preserved 0.3.0 Django baseline is a separate reference target (c67d872765e05ebd009fadf7de8d834b01bae9e4) and is not merged into these columns."
+  ]
+}

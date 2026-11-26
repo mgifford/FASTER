@@ -4,6 +4,11 @@ import {readFileSync} from 'node:fs';
 const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const css=readFileSync(new URL('../styles.css',import.meta.url),'utf8');
 
+test('The repository URL pattern is valid under the HTML v-flag rules',()=>{
+  const pattern=html.match(/<input id="repository"[^>]*pattern="([^"]+)"/)[1];
+  assert.doesNotThrow(()=>new RegExp(pattern,'v'));
+});
+
 test('The results heading is focusable after a scan',()=>{
   assert.match(html,/id="results-heading" tabindex="-1"/);
 });

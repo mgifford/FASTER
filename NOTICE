@@ -12,4 +12,9 @@ under AGPL-3.0-only. Imported third-party standards, questionnaires and
 review packs remain under their own licenses and are linked, not copied,
 unless their license and provenance are explicitly recorded.
 
+CLEER data is not redistributed in this repository; it is licensed CC BY-NC
+4.0 and must be imported locally. CodeCarbon is an optional external tool and
+is not a runtime dependency. Synthetic resource fixtures are original
+AGPL-3.0-only test data, not measurements or third-party coefficients.
+
 Corresponding Source: https://github.com/mgifford/FASTER

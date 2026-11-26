@@ -16,6 +16,10 @@ Trusted code: locally served frontend and static data packs reviewed within this
 - AI-import proposals require known question and evidence IDs, carry a repository/commit/pack binding, and never overwrite human decisions automatically.
 - Reviewer identity is stored only in the local review/export and is stripped from the AI evidence prompt.
 - Browser WebMCP operations are read-only and feature-detected.
+- Resource accounting is metadata-only: counters, wall-clock durations, byte sizes, hashes and
+  imported token/energy records. It never stores raw prompts, model responses, reviewer identity,
+  credentials, local paths or repository text. Exports use an explicit allowlist. Imported telemetry
+  is validated and cannot change a review decision.
 
 ## Gaps and recommended protections
 

@@ -1,0 +1,47 @@
+{
+  "schemaVersion": "1.0.0",
+  "kind": "token-intensity",
+  "methodology": {
+    "name": "Synthetic FASTER test coefficients",
+    "version": "1.0.0",
+    "source_url": "https://example.invalid/faster-synthetic-coefficients",
+    "publication_date": "2026-11-25",
+    "license": "AGPL-3.0-only",
+    "boundary": "synthetic-not-a-measurement",
+    "notes": "Fabricated values used only to test unit handling, uncertainty propagation and coverage. Do not use them to estimate real energy."
+  },
+  "units": "Wh per token",
+  "models": [
+    {
+      "id": "synthetic-model-a",
+      "aliases": ["synthetic-a"],
+      "factors": {
+        "uncached_input_wh_per_token": 0.0000005,
+        "cache_read_wh_per_token": 0.0000001,
+        "cache_creation_wh_per_token": null,
+        "output_wh_per_token": 0.000002
+      },
+      "uncertainty_sd": {
+        "uncached_input_wh_per_token": 0.0000001,
+        "cache_read_wh_per_token": 0.00000002,
+        "output_wh_per_token": 0.0000004
+      }
+    },
+    {
+      "id": "synthetic-model-b",
+      "aliases": ["synthetic-b"],
+      "factors": {
+        "uncached_input_wh_per_token": 0.000001,
+        "cache_read_wh_per_token": 0.0000002,
+        "cache_creation_wh_per_token": 0.0000006,
+        "output_wh_per_token": 0.000004
+      },
+      "uncertainty_sd": {
+        "uncached_input_wh_per_token": 0.0000002,
+        "cache_read_wh_per_token": 0.00000004,
+        "cache_creation_wh_per_token": 0.00000012,
+        "output_wh_per_token": 0.0000008
+      }
+    }
+  ]
+}

@@ -2,7 +2,7 @@
 
 **Framework for Accessible, Secure, Traceable, Evidence-based Review**
 
-**Repository Review Assistant — version 0.3.0. Experimental, open-source, static-first.**
+**Repository Review Assistant — version 0.6.0. Experimental, open-source, static-first.**
 
 Enter **any public GitHub repository**, select a review pack, choose a few scoping options, and get a draft evidence-assisted cross-cutting review. The application samples repository documents, optional source code, recent issues and pull requests; maps keyword-based **candidate evidence** to starter questions; lets a human answer those questions; and exports Markdown or JSON. No AI provider, server, paid API or WebMCP browser support is required.
 
@@ -61,14 +61,18 @@ No `npm install` is needed. Do not open `index.html` with `file://`: modules and
 - Project metadata and a transparent project-type suggestion (never auto-confirmed); the reviewer applies it explicitly.
 - Optional monorepo subdirectory scope, ranked document inventory, and a bounded in-memory tree/blob cache keyed by immutable SHA.
 - Issue/PR samples include labels, timestamps and verified merged status, displayed with the evidence and carried into exports; mutable-source warnings remain.
-- Data pack registry with explicit pack versions, validation scripts, **43 automated tests**, and a semantic no-framework UI with reduced-motion and forced-colors provisions. Answer changes keep focus, and a failed document discovery stops rather than fabricating a target. Remaining accessibility gaps are listed in [`docs/BASELINE.md`](docs/BASELINE.md).
+- Data pack registry with explicit pack versions, validation scripts, **116 automated tests**, and a semantic no-framework UI with reduced-motion and forced-colors provisions. Answer changes keep focus, and a failed document discovery stops rather than fabricating a target. Remaining accessibility gaps are listed in [`docs/BASELINE.md`](docs/BASELINE.md).
+- **Resource-aware evaluation (Phase 4):** optional Start/Finish human review timing; verified-decision completeness, human review time, contradiction candidates, proposal acceptance/difference/pending counts, invalid citations and AI-assisted versus human-confirmed label status. A five-mode comparison is generated with `unavailable` for missing modes and energy; no value is inferred from wall-clock time.
+- **Controlled benchmarks (Phase 3):** an offline-fixture browser workflow benchmark and a batched command benchmark report wall-clock step/process times. Playwright is optional and not a runtime dependency; no live repository is contacted in fixture mode. Results are not energy measurements.
+- **CLEER-ready resource accounting (Phases 0–2):** stable review/execution identifiers; metadata-only telemetry for GitHub requests, cache use, evidence processing, WebMCP invocations and prompt generation; provider-neutral AI usage import with request/session de-duplication; a validated, versioned CLEER session estimator that refuses to invent request-level coefficients; an explicit token-intensity dataset interface; optional CodeCarbon CSV import; sanitized resource-evidence export and an accessible resource panel. The 0.3.0 quality baseline is archived unchanged.
 - GitHub Pages deployment through GitHub Actions, gated by the `npm run check` CI job.
 
 ## Not implemented
 
 - Complete and versioned official questionnaire ingestion, automated legal or semantic equivalence checks, or authoritative conformance assertions.
 - Full-repository indexing, dynamic document discovery for every ecosystem, external URLs, generated ReSpec/Bikeshed outputs, issue comments, full PR diffs, linked tracking systems or comprehensive issue histories.
-- High-quality semantic evidence extraction, code execution, real-world accessibility testing, energy testing, a built-in or local AI model, or direct AI provider calls.
+- High-quality semantic evidence extraction, code execution, real-world accessibility testing, a built-in or local AI model, or direct AI provider calls.
+- A controlled prompt-vs-WebMCP resource experiment, measured provider inference energy, a complete CodeCarbon browser benchmark, or any claimed energy saving. The resource framework imports and estimates; it does not yet establish a comparative environmental result.
 - Automated answer approval, quantitative LLM confidence calibration, review-comparison across commits, server-side caching, GitHub authentication/private repository access, or write-back to GitHub.
 - A conventional **remote** MCP server. GitHub Pages cannot host one; a Cloudflare Worker is the planned optional Phase 6 backend. Browser WebMCP is not a remote MCP endpoint and is not itself an AI model.
 - Complete browser-based accessibility QA. Unit tests and headless axe checks pass for the Phase 0 blockers; live testing with diverse assistive technologies is still required. Remaining limitations are recorded in [`docs/BASELINE.md`](docs/BASELINE.md).
@@ -100,6 +104,72 @@ Chrome 149 and Edge 150 expose WebMCP through origin trials; for local Chrome te
 Safari do not currently expose it. No WebMCP tool approves a finding, changes a review answer,
 downloads an export or writes to GitHub.
 
+## Resource accounting (optional)
+
+FASTER can record metadata-only resource evidence for an execution and import measurement records.
+The ordinary review works without any of it.
+
+- **Deterministic:** GitHub request type/status/duration, reported and decoded payload sizes, cache
+  hits/misses, retries, rate-limit responses; documents/bytes, rules, questions, candidates,
+  duplicates, hint counts and wall-clock processing duration.
+- **WebMCP:** per-tool invocation count, duration, input/output bytes, evidence count, success,
+  truncation and repeated reads. This is not model/provider telemetry.
+- **Prompts:** size, hash, question IDs, evidence count and truncation. The prompt text is not stored.
+- **AI usage:** provider-neutral import for Anthropic-shaped, OpenAI-shaped and canonical records.
+  Token categories are preserved; request and session summaries are never added together.
+- **CLEER:** a validated, versioned session estimator. CLEER publishes per-session figures only, so
+  request-level CLEER energy is reported as unsupported rather than invented. A local factor dataset
+  (CLEER or token-intensity) can be imported in the resource panel or by CLI; it is never uploaded or
+  stored as coefficients. See [`docs/CLEER.md`](docs/CLEER.md).
+- **CodeCarbon:** optional local CSV import, no Python runtime dependency. See
+  [`docs/CODECARBON.md`](docs/CODECARBON.md).
+
+These commands work from a clean checkout:
+
+```zsh
+npm run check
+npm run evaluate
+npm run resource:overhead
+npm run mode:benchmark -- --output evaluations/resources/modes/deterministic-fixture.json
+npm run build:comparison
+npm run evaluate:resources:example
+```
+
+The import and estimate commands need local files first; they are not runnable placeholders:
+
+```zsh
+npm run import:ai -- --review path/to/review.json --input path/to/usage.json --output .tmp/resource-ai.json
+npm run import:codecarbon -- --review path/to/review.json --input path/to/emissions.csv --output .tmp/resource-local.json
+npm run import:cleer -- --input path/to/models.json --meta path/to/meta.json
+npm run estimate:resources -- --review path/to/review.json --usage .tmp/resource-ai.json --dataset path/to/factors.json
+```
+
+Interactive zsh does not treat a leading `#` as a comment by default. Copy only the command lines,
+or run `setopt interactive_comments` first; the command blocks in this README contain no comment-only
+lines.
+
+The browser benchmark is optional and needs Playwright installed without saving it:
+
+```zsh
+npm install --no-save --no-package-lock playwright-core
+npm run benchmark:browser -- --runs 3 --warmup 1
+```
+
+The controlled browser benchmark uses synthetic GitHub API fixtures by default and makes no live
+repository request. Playwright is optional and not a FASTER dependency. See
+[`docs/BROWSER-BENCHMARK.md`](docs/BROWSER-BENCHMARK.md).
+
+The generated comparison is at
+[`evaluations/resources/comparison.md`](evaluations/resources/comparison.md). Only a partial
+deterministic workflow record is populated; quality, energy and the other modes are `unavailable`.
+
+The 0.3.0 evaluation baseline is preserved in [`evaluations/archive/0.3.0/`](evaluations/archive/0.3.0/).
+The generated comparison uses `unavailable`, not zero, for every unmeasured cell
+([`evaluations/resources/comparison.md`](evaluations/resources/comparison.md)). No controlled AI
+experiment or energy saving has been demonstrated yet. See
+[`docs/RESOURCE-METHODOLOGY.md`](docs/RESOURCE-METHODOLOGY.md) and
+[`docs/RESOURCE-EVALUATION.md`](docs/RESOURCE-EVALUATION.md).
+
 ## Deployment
 
 The canonical site is **GitHub Pages**, built and deployed by [`pages.yml`](.github/workflows/pages.yml). Pull requests run the same `npm run check` gate through [`check.yml`](.github/workflows/check.yml). See [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) for repository settings, verification steps, custom domains and the planned Cloudflare MCP service.
@@ -115,6 +185,12 @@ Cloudflare is **not** a backup for GitHub Pages. A conventional remote MCP endpo
 | `src/github.js` | GitHub API adapter with bounded, version-pinned retrieval |
 | `src/review-core.js` | Pure parsing, candidate evidence rules, review model and AI proposal validation |
 | `src/webmcp.js` | Feature-detected read-only browser WebMCP tools |
+| `src/resource-ids.js` | Stable review/event identifiers and SHA-256 |
+| `src/resource-telemetry.js` | Bounded metadata-only per-execution telemetry |
+| `src/resource-evidence.js` | AI usage and CodeCarbon normalization, validation, aggregation and export |
+| `src/cleer-estimator.js` | CLEER dataset validation, model matching and energy estimation |
+| `benchmarks/` | Synthetic GitHub API fixtures and dependency-free benchmark server |
+| `data/resource/` | Resource schema, factor manifest and synthetic examples |
 | `data/presets.json` | Registry of interchangeable review packs |
 | `data/packs/general/` | Default original exploratory prompts and rules |
 | `data/packs/w3c-horizontal-starter/` | Optional W3C-aligned *starter*, not official source text |
@@ -125,6 +201,15 @@ Cloudflare is **not** a backup for GitHub Pages. A conventional remote MCP endpo
 | `docs/PILOT.md` | Preliminary Django security/i18n pilot and labelled evidence |
 | `docs/LEARNINGS.md` | Retrospective: what worked, what failed, risks and next steps |
 | `docs/EVALUATION.md` | Offline evidence/AI-proposal evaluation harness |
+| `docs/RESOURCE-METHODOLOGY.md` | Measurement boundaries, event schema, functional units and limitations |
+| `docs/CLEER.md` | CLEER dataset import, session-only limitation, model matching and licensing |
+| `docs/CODECARBON.md` | Optional macOS/zsh measurement and CSV import |
+| `docs/BROWSER-BENCHMARK.md` | Controlled browser workflow and command benchmark |
+| `docs/RESOURCE-EVALUATION.md` | Resource-aware evaluation design and baseline status |
+| `HANDOFF.md` | Current v0.6.0 handoff, verification evidence and release checklist |
+| `docs/OPEN_ITEMS.md` | Open evidence, experiment, accessibility and hardening items |
+| `evaluations/archive/0.3.0/` | Preserved pre-resource quality baseline |
+| `evaluations/resources/` | Baseline, mode records, benchmark results and generated comparison |
 | `evaluations/` | Pilot review snapshot and 25-passage label fixture |
 | `docs/DEPLOYMENT.md` | GitHub Pages, AGPL source offer and future Cloudflare MCP plan |
 | `docs/` | Architecture, UX, data schemas, governance, security, WebMCP, AI and roadmap |
@@ -145,6 +230,12 @@ Cloudflare is **not** a backup for GitHub Pages. A conventional remote MCP endpo
 ## What to build next
 
 The most valuable next step is the **first non-W3C labelled pilot** against the new inventory, followed by structured evidence extraction (word-boundary/normative parsing), canonical/published-document detection and review continuity. See `START_HERE.md` and `docs/IMPLEMENTATION_PROMPT.md` for the sequential roadmap. The remaining baseline findings (F8, F11-F13 and F16) are tracked in [`docs/BASELINE.md`](docs/BASELINE.md).
+
+For resource accounting, Phases 0–2, the CodeCarbon import foundation and the Phase 3 controlled
+browser/command benchmarks are implemented. A committed CodeCarbon energy measurement of the browser
+workload is still open. The next resource work is Phase 4 (resource-aware evaluation and a generated
+comparison) and Phase 5 (actual provider usage in a controlled prompt-vs-WebMCP experiment). See
+[`docs/RESOURCE-EVALUATION.md`](docs/RESOURCE-EVALUATION.md).
 
 ## License, source and authority
 

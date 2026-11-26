@@ -1,6 +1,10 @@
 import { discoverRepository, fetchRepositorySources } from './github.js';
-import { findEvidence, hasReviewableDocuments, newReview, applyReviewerDecision, validateAIProposals, validateSavedReview, extractPublishedLinks, toMarkdown, toAIPrompt } from './review-core.js';
+import { buildAIPrompt, findEvidence, hasReviewableDocuments, newReview, applyReviewerDecision, validateAIProposals, validateSavedReview, extractPublishedLinks, toMarkdown } from './review-core.js';
 import { registerWebMCP } from './webmcp.js';
+import { byteLength, canonicalReviewProvenance, createExecutionId, reviewIdFor } from './resource-ids.js';
+import { createTelemetry } from './resource-telemetry.js';
+import { assertNonOverlappingMeasurements, createPromptEvent, dedupeResourceEvents, normalizeAIUsage, normalizeCodeCarbonRows, reconcileAIUsage, toResourceEvidenceExport } from './resource-evidence.js';
+import { estimateAIEnergy, validateCleerDataset, validateTokenIntensityDataset } from './cleer-estimator.js';
 
 const $ = id => document.getElementById(id);
 let review = null;
@@ -9,6 +13,11 @@ let currentConfig = null;
 let discovery = null;
 let selectedDocuments = new Set();
 let isBusy = false;
+let appMeta = {version:'unknown', revision:'unknown', source:'https://github.com/mgifford/FASTER'};
+let telemetry = null;
+let pendingTelemetry = null;
+let factorDataset = null;
+let factorName = '';
 const node = (tag, text, className) => {
   const el = document.createElement(tag);
   if (text !== undefined && text !== null) el.textContent = String(text);
@@ -28,7 +37,12 @@ function blobDownload(filename, text, type='text/plain') {
   const blob = new Blob([text], {type:`${type};charset=utf-8`});
   const url=URL.createObjectURL(blob); const a=node('a'); a.href=url;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);
 }
-function fileBase() { return `${review.repository.owner}-${review.repository.repo}-${review.commitSha.slice(0,8)}-horizontal-review`; }
+function fileBase() {
+  const owner = review?.repository?.owner || 'review';
+  const repo = review?.repository?.repo || 'repo';
+  const sha = String(review?.commitSha || 'unknown').slice(0, 8);
+  return `${owner}-${repo}-${sha}-horizontal-review`;
+}
 function setBusy(busy) {
   isBusy=busy;
   $('scan-button').disabled=busy;
@@ -62,10 +76,14 @@ async function loadPreset(presetId) {
 
 async function init() {
   try {
-    const registry = await fetch('data/presets.json').then(r => {
-      if(!r.ok) throw Error('Cannot load review pack registry');
-      return r.json();
-    });
+    const [registry, meta] = await Promise.all([
+      fetch('data/presets.json').then(r => {
+        if(!r.ok) throw Error('Cannot load review pack registry');
+        return r.json();
+      }),
+      fetch('data/app-meta.json').then(r => r.ok ? r.json() : null).catch(() => null)
+    ]);
+    if (meta && typeof meta.version === 'string') appMeta = meta;
     presetRegistry=registry.presets;
     for(const preset of presetRegistry){
       const opt=node('option',preset.title); opt.value=preset.id;
@@ -114,14 +132,44 @@ async function init() {
     $('inventory').hidden=true;$('results').hidden=true;updateAnalyzeButton();
     updateMessage('Repository or ref changed. Discover again.');
   });
-  $('download-json').addEventListener('click',()=>review&&blobDownload(`${fileBase()}.json`,JSON.stringify(review,null,2),'application/json'));
-  $('download-md').addEventListener('click',()=>review&&blobDownload(`${fileBase()}.md`,toMarkdown(review)));
+  $('download-json').addEventListener('click',()=>{
+    if(!review)return;
+    syncResourceSnapshot();
+    const text=JSON.stringify(review,null,2);
+    recordResourceExport('json',text);
+    blobDownload(`${fileBase()}.json`,text,'application/json');
+  });
+  $('download-md').addEventListener('click',()=>{
+    if(!review)return;
+    syncResourceSnapshot();
+    const text=toMarkdown(review);
+    recordResourceExport('markdown',text);
+    blobDownload(`${fileBase()}.md`,text);
+  });
+  $('download-resource').addEventListener('click',downloadResourceEvidence);
+  $('import-ai-usage').addEventListener('change',importAIUsageFile);
+  $('import-codecarbon').addEventListener('change',importCodeCarbonFile);
+  $('import-factors').addEventListener('change',importFactorDataset);
+  $('review-timer-start').addEventListener('click',startReviewTiming);
+  $('review-timer-finish').addEventListener('click',finishReviewTiming);
   $('copy-ai').addEventListener('click',async()=>{
     if(!review)return;
-    try {await navigator.clipboard.writeText(toAIPrompt(review));$('ai-message').textContent='AI prompt copied.';}
+    try {
+      const {prompt,data}=buildAIPrompt(review);
+      recordPrompt('generated',prompt,data);
+      await navigator.clipboard.writeText(prompt);
+      recordPrompt('downloaded',prompt,data);
+      $('ai-message').textContent='AI prompt copied. Prompt metadata was recorded locally.';
+    }
     catch{$('ai-message').textContent='Clipboard unavailable. Use the Download AI evidence prompt button.';}
   });
-  $('download-ai').addEventListener('click',()=>review&&blobDownload(`${fileBase()}-ai-prompt.txt`,toAIPrompt(review)));
+  $('download-ai').addEventListener('click',()=>{
+    if(!review)return;
+    const {prompt,data}=buildAIPrompt(review);
+    recordPrompt('generated',prompt,data);
+    blobDownload(`${fileBase()}-ai-prompt.txt`,prompt);
+    recordPrompt('downloaded',prompt,data);
+  });
   $('import-ai').addEventListener('click',importAISuggestions);
   $('load-review').addEventListener('change',loadSavedReview);
   $('copy-webmcp-prompt').addEventListener('click',async()=>{
@@ -236,9 +284,10 @@ async function startDiscovery(ev) {
   if (!currentConfig || isBusy) return;
   const areas = [...document.querySelectorAll('input[name="review-area"]:checked')].map(input => input.value);
   if (!areas.length) { updateMessage('Select at least one review area.'); return; }
-  discovery = null; selectedDocuments.clear(); review = null;
+  discovery = null; selectedDocuments.clear(); review = null; telemetry = null; factorDataset = null; factorName = '';
   $('inventory').hidden = true; $('results').hidden = true; updateAnalyzeButton();
   controller = new AbortController(); setBusy(true);
+  pendingTelemetry = createTelemetry({app:appMeta, method:'deterministic-faster'});
   try {
     const requestedDocument = $('document-path').value.trim();
     const scopePath = $('scope-path').value.trim().replace(/\/+$/, '');
@@ -247,7 +296,8 @@ async function startDiscovery(ev) {
       preferredDocumentPath: requestedDocument,
       scopePath,
       signal: controller.signal,
-      onProgress: updateMessage
+      onProgress: updateMessage,
+      telemetry: pendingTelemetry
     });
     selectedDocuments = new Set(result.inventory.defaultDocumentPaths);
     review = null;
@@ -255,6 +305,7 @@ async function startDiscovery(ev) {
     renderInventory(result, true);
     updateMessage(result.inventory.documents.length ? `Discovered ${result.inventory.counts.documents} document candidate(s) and ${result.inventory.counts.code} code file(s) at ${result.sha}. Select targets, then analyze.` : 'No reviewable documents were found. Add a priority document path and discover again.');
   } catch (err) {
+    pendingTelemetry = null;
     updateMessage(err.name === 'AbortError' ? 'Discovery cancelled.' : `Discovery failed: ${err.message}`);
   } finally { setBusy(false); controller = null; }
 }
@@ -268,17 +319,18 @@ async function analyzeSelected() {
   if ($('include-code').checked) paths.push(...discovery.inventory.defaultCodePaths);
   const uniquePaths = [...new Set(paths)].slice(0, 20);
   controller = new AbortController(); setBusy(true);
+  telemetry = pendingTelemetry || createTelemetry({app:appMeta, method:'deterministic-faster'});
   try {
     const sources = await fetchRepositorySources({
       repo: discovery.repo, sha: discovery.sha, tree: discovery.tree, paths: uniquePaths,
-      signal: controller.signal, onProgress: updateMessage
+      signal: controller.signal, onProgress: updateMessage, telemetry
     });
     if (!hasReviewableDocuments(sources.files)) {
       updateMessage('The selected sources contained no reviewable documents. Select another document and try again.');
       return;
     }
     const relevant = currentConfig.questions.questions.filter(question => areas.includes(question.area));
-    const evidence = findEvidence({files:sources.files, issues:sources.issues, rules:currentConfig.rules.rules, questions:relevant, repoUrl:discovery.repo.url, sha:discovery.sha, retrievedAt:sources.retrievedAt});
+    const evidence = findEvidence({files:sources.files, issues:sources.issues, rules:currentConfig.rules.rules, questions:relevant, repoUrl:discovery.repo.url, sha:discovery.sha, retrievedAt:sources.retrievedAt, telemetry});
     const publishedLinks = extractPublishedLinks(sources.files);
     const inventory = {...discovery.inventory.counts, selectedDocuments:selectedDocuments.size, selectedCode:$('include-code').checked ? discovery.inventory.defaultCodePaths.length : 0, selectedPaths:uniquePaths};
     review = newReview({
@@ -287,8 +339,14 @@ async function analyzeSelected() {
       issueSummary: sources.issues.map(issue => `${issue.kind === 'pull-request-discussion' ? 'PR' : 'Issue'} #${issue.number} (${issue.kind === 'pull-request-discussion' ? (issue.merged ? 'merged' : issue.state || 'unknown') : (issue.state || 'unknown')})`),
       warnings: [...discovery.warnings, ...sources.warnings], preset: currentConfig.preset,
       context: {targetType: $('target-type').value, reviewPurpose: $('review-purpose').value.trim(), requestedDocument: $('document-path').value.trim(), scopePath: $('scope-path').value.trim().replace(/\/+$/, ''), reviewer: $('reviewer-name').value.trim()},
-      retrievedAt: sources.retrievedAt, inventory, publishedLinks
+      retrievedAt: sources.retrievedAt, inventory, publishedLinks, app: appMeta, method: 'deterministic-faster',
+      reviewExecutionId: telemetry.reviewExecutionId
     });
+    try {
+      telemetry.attachReview(review);
+      review.resource = telemetry.snapshot();
+    } catch { review.resource = null; }
+    pendingTelemetry = null;
     $('inventory-status').textContent='Analysis complete for the selected documents. Review the evidence below.';
     showReview();
     updateMessage(`Analyzed ${sources.files.length} source files and ${sources.issues.length} issue/PR discussions. No conformance findings were made automatically.`);
@@ -312,8 +370,352 @@ function showReview() {
   $('status-filter').value='all';$('question-filter').value='';
   $('ai-json').value='';$('ai-message').textContent='';
   $('limitations').replaceChildren(...(review.scope?.warnings || []).map(w=>node('li',w)));
-  updateCounts();renderQuestions();
+  updateCounts();renderQuestions();renderResourcePanel(review);renderReviewTiming();
   $('results-heading').focus();
+}
+
+function renderReviewTiming() {
+  const status = $('review-timer-status');
+  const start = $('review-timer-start');
+  const finish = $('review-timer-finish');
+  if (!status || !start || !finish) return;
+  const timing = review?.humanReview;
+  if (!timing || (!timing.startedAt && timing.durationMs == null)) {
+    status.textContent = 'Review timing not started.';
+    start.disabled = false;
+    finish.disabled = true;
+    return;
+  }
+  if (timing.startedAt && !timing.finishedAt) {
+    status.textContent = `Timing started ${new Date(timing.startedAt).toLocaleString()}; in progress.`;
+    start.disabled = true;
+    finish.disabled = false;
+    return;
+  }
+  const seconds = timing.durationMs != null ? (timing.durationMs / 1000).toFixed(1) : null;
+  status.textContent = seconds
+    ? `Recorded ${seconds} s wall-clock${timing.finishedAt ? ` (finished ${new Date(timing.finishedAt).toLocaleString()})` : ''}.`
+    : 'Review timing finished, but no duration was recorded.';
+  start.disabled = false;
+  finish.disabled = true;
+}
+
+function startReviewTiming() {
+  if (!review) return;
+  review.humanReview = {
+    startedAt: new Date().toISOString(),
+    finishedAt: null,
+    durationMs: null,
+    basis: 'wall-clock-session'
+  };
+  renderReviewTiming();
+}
+
+function finishReviewTiming() {
+  if (!review?.humanReview?.startedAt) return;
+  const started = Date.parse(review.humanReview.startedAt);
+  if (!Number.isFinite(started)) { $('review-timer-status').textContent = 'Review timing start is invalid.'; return; }
+  const finished = new Date();
+  review.humanReview = {
+    ...review.humanReview,
+    finishedAt: finished.toISOString(),
+    durationMs: Math.max(0, finished.getTime() - started),
+    basis: 'wall-clock-session'
+  };
+  renderReviewTiming();
+}
+
+function ensureReviewIdentity(target) {
+  if (!target) return;
+  if (!target.reviewExecutionId && target.resource?.review_execution_id) target.reviewExecutionId = target.resource.review_execution_id;
+  if (!target.reviewExecutionId) {
+    target.reviewExecutionId = createExecutionId();
+    target.identityBackfilled = true;
+  }
+  if (!target.reviewId) {
+    try {
+      target.reviewId = reviewIdFor(canonicalReviewProvenance({
+        repository: target.repository?.url || target.repository,
+        commitSha: target.commitSha,
+        app: target.app || appMeta,
+        preset: target.preset,
+        selectedAreas: target.selectedAreas,
+        questionIds: (target.questions || []).map(question => question.id),
+        fileSummary: Array.isArray(target.scope?.filesInspected) ? target.scope.filesInspected : [],
+        scopePath: target.context?.scopePath,
+        method: target.method || 'deterministic-faster'
+      }));
+    } catch { /* identity is helpful, not required for legacy reviews */ }
+  }
+  if (!Number.isInteger(target.reviewRevision)) target.reviewRevision = 0;
+  if (!target.app) target.app = appMeta;
+  if (!target.method) target.method = 'deterministic-faster';
+}
+
+function hydrateTelemetry(target) {
+  ensureReviewIdentity(target);
+  telemetry = createTelemetry({
+    reviewId: target.reviewId || null,
+    reviewExecutionId: target.reviewExecutionId,
+    method: target.method || 'deterministic-faster',
+    app: target.app || appMeta,
+    events: target.resource?.events || []
+  });
+}
+
+function syncResourceSnapshot() {
+  if (!review) return;
+  ensureReviewIdentity(review);
+  if (!telemetry) hydrateTelemetry(review);
+  const previousEstimate = review.resource?.estimate || null;
+  try {
+    review.resource = telemetry.snapshot();
+    if (previousEstimate) review.resource.estimate = previousEstimate;
+  } catch {
+    if (!review.resource) review.resource = { schema_version:'1.0.0', review_id:review.reviewId || null, review_execution_id:review.reviewExecutionId || null, summary:{}, events:[], quality:{completeness:'unavailable', missing:[], notes:['Resource telemetry could not be snapshotted.']} };
+  }
+  renderResourcePanel(review);
+}
+
+function formatResourceNumber(value, digits = 0) {
+  return typeof value === 'number' && Number.isFinite(value) ? value.toFixed(digits) : 'Unavailable';
+}
+
+function resourceValue(value) {
+  if (value === null || value === undefined) return 'Unavailable';
+  return String(value);
+}
+
+function renderResourcePanel(target) {
+  if (!target) return;
+  const panel = $('resource-panel'); if (!panel) return;
+  panel.hidden = false;
+  const resource = target.resource;
+  const list = $('resource-summary');
+  list.replaceChildren();
+  const verified = (target.questions || []).filter(question => question.reviewState === 'human-reviewed').length;
+  const rows = [];
+  const add = (term, value) => rows.push([term, resourceValue(value)]);
+  add('Review execution ID', target.reviewExecutionId || 'Not recorded');
+  add('Review ID', target.reviewId || 'Not recorded');
+  add('Review method', target.method || 'Not recorded');
+  add('Application', `${target.app?.version || 'unknown'} (${target.app?.revision || 'revision not recorded'})`);
+  add('Human-verified decisions', String(verified));
+  if (!resource) {
+    add('Resource evidence', 'Not recorded for this review');
+  } else {
+    const summary = resource.summary || {};
+    const github = summary.github || {};
+    const evidence = summary.evidence || {};
+    const webmcp = summary.webmcp || {};
+    const prompts = summary.prompts || {};
+    const ai = summary.ai || {};
+    const local = summary.local || {};
+    const retrieval = summary.retrieval || {};
+    const exports = summary.exports || {};
+    const tokens = ai.token_sums || {};
+    add('GitHub API requests', typeof github.requests === 'number' ? String(github.requests) : 'Unavailable');
+    add('GitHub cache hits / misses', `${github.cache_hits || 0} / ${github.cache_misses || 0}`);
+    add('Documents processed', typeof evidence.documents === 'number' ? String(evidence.documents) : 'Unavailable');
+    add('Evidence candidates', typeof evidence.candidates === 'number' ? String(evidence.candidates) : 'Unavailable');
+    add('Documents discovered / retrieved / skipped', `${retrieval.documents_discovered || 0} / ${retrieval.documents_retrieved || 0} / ${retrieval.documents_skipped || 0}`);
+    add('Issues / PRs retrieved', `${retrieval.issues_retrieved || 0} / ${retrieval.pull_requests_retrieved || 0}`);
+    add('Evidence processing duration', typeof evidence.duration_ms === 'number' ? `${evidence.duration_ms.toFixed(1)} ms (wall clock)` : 'Unavailable');
+    add('Exports (JSON / Markdown / resource)', `${exports.json || 0} / ${exports.markdown || 0} / ${exports.resource || 0}; ${formatResourceNumber(exports.bytes)} bytes`);
+    add('WebMCP invocations / repeated reads', `${webmcp.invocations || 0} / ${webmcp.repeated_reads || 0}`);
+    add('AI prompts generated / downloaded', `${prompts.generated || 0} / ${prompts.downloaded || 0}`);
+    add('Imported AI usage records', typeof ai.events === 'number' ? String(ai.events) : 'Unavailable');
+    add('Uncached input tokens', formatResourceNumber(tokens.uncached_input));
+    add('Cache-creation tokens', formatResourceNumber(tokens.cache_creation));
+    add('Cache-read tokens', formatResourceNumber(tokens.cache_read));
+    add('Output tokens', formatResourceNumber(tokens.output));
+    add('Reasoning tokens', formatResourceNumber(tokens.reasoning));
+    if (resource.estimate?.energy_wh?.mean != null) {
+      const coverage = resource.estimate.coverage?.coverage;
+      const estimatePartial = resource.estimate.status !== 'estimated';
+      add('Remote inference energy', `${formatResourceNumber(resource.estimate.energy_wh.mean, 3)} Wh (${resource.estimate.method || 'method not recorded'}${coverage != null ? `; coverage ${Math.round(coverage * 100)}%` : ''})`);
+      if (verified > 0) add('Energy per verified decision', `${formatResourceNumber(resource.estimate.energy_wh.mean / verified, 3)} Wh${estimatePartial || (coverage != null && coverage < 1) ? ' (partial estimate)' : ''}`);
+    } else {
+      add('Remote inference energy', 'Unavailable or not estimated');
+    }
+    if (resource.estimate) {
+      const dataset = resource.estimate.dataset || {};
+      add('Factor dataset', `${dataset.methodology?.name || dataset.methodology?.engine || 'imported'} ${dataset.schema_version || ''}${dataset.license ? ` (${dataset.license})` : ''}${dataset.checksum ? `; checksum ${String(dataset.checksum).slice(0, 12)}…` : ''}${factorName ? ` — ${factorName}` : ''}`.trim());
+      add('Estimation status', resource.estimate.status || 'unknown');
+    }
+    add('Local CodeCarbon energy', typeof local.energy_wh === 'number' ? `${formatResourceNumber(local.energy_wh, 3)} Wh` : 'Unavailable');
+    add('Local operational emissions', typeof local.carbon_gco2e === 'number' ? `${formatResourceNumber(local.carbon_gco2e, 3)} gCO2e` : 'Unavailable');
+    add('Local measurement boundary', Object.keys(local.boundaries || {}).join(', ') || 'Not recorded');
+    add('Collection completeness', resource.quality?.completeness || 'Unknown');
+    if (ai.events) add('Token category coverage', ai.tokens_complete ? 'Complete for all counted records' : 'Partial; missing categories are not shown as zero');
+  }
+  const dl = node('dl', null, 'resource-grid');
+  for (const [term, value] of rows) {
+    const dt = node('dt', term);
+    const dd = node('dd', value);
+    dl.append(dt, dd);
+  }
+  list.append(dl);
+  const limitations = [];
+  if (resource) {
+    limitations.push(...(resource.quality?.notes || []));
+    if (resource.estimate?.coverage?.coverage != null && resource.estimate.coverage.coverage < 1) {
+      limitations.push(`The energy estimate covers ${Math.round(resource.estimate.coverage.coverage * 100)}% of counted AI records; it is not a review total.`);
+    }
+    if (resource.estimate?.reason) limitations.push(resource.estimate.reason);
+    if (!(resource.summary?.ai?.events)) limitations.push('No imported AI provider usage is bound to this execution.');
+    if (typeof resource.summary?.local?.energy_wh !== 'number') limitations.push('No local CodeCarbon measurement is bound to this execution.');
+  } else {
+    limitations.push('This review was created before resource instrumentation, or resource evidence has not been generated.');
+    limitations.push('Counters and wall-clock durations are observations, not CPU time or energy measurements.');
+  }
+  limitations.push('Resource evidence is metadata only and cannot change a review decision.');
+  $('resource-limitations').replaceChildren(...limitations.map(text => node('li', text)));
+}
+
+function recordResourceExport(format, text) {
+  if (!review) return;
+  ensureReviewIdentity(review);
+  if (!telemetry) hydrateTelemetry(review);
+  try { telemetry.recordExport({format, bytes:byteLength(text)}); } catch { /* export telemetry must not block */ }
+  syncResourceSnapshot();
+}
+
+function recordPrompt(action, prompt, data) {
+  if (!review) return;
+  ensureReviewIdentity(review);
+  if (!telemetry) hydrateTelemetry(review);
+  try {
+    const event = createPromptEvent({review, prompt, data, action, intendedMethod:'prompt-based-ai'});
+    telemetry.recordPrompt(event);
+  } catch (err) {
+    $('resource-status').textContent = `Prompt metadata could not be recorded: ${err.message}`;
+    return;
+  }
+  syncResourceSnapshot();
+}
+
+function downloadResourceEvidence() {
+  if (!review) return;
+  syncResourceSnapshot();
+  if (!review.resource) { $('resource-status').textContent = 'No resource evidence is available.'; return; }
+  const payload = toResourceEvidenceExport(review.resource, review);
+  const text = JSON.stringify(payload, null, 2);
+  recordResourceExport('resource', text);
+  blobDownload(`${fileBase()}-resource-evidence.json`, text, 'application/json');
+  $('resource-status').textContent = 'Sanitized resource evidence downloaded. It contains metadata only.';
+}
+
+async function importAIUsageFile(ev) {
+  const file = ev.target.files?.[0];
+  if (!file) return;
+  try {
+    if (!review) throw new Error('Analyze or open a review first.');
+    if (file.size > 1_000_000) throw new Error('File too large (maximum 1 MB).');
+    ensureReviewIdentity(review);
+    if (!telemetry) hydrateTelemetry(review);
+    const parsed = JSON.parse(await file.text());
+    const records = Array.isArray(parsed) ? parsed : Array.isArray(parsed?.records) ? parsed.records : null;
+    if (!records) throw new Error('Expected a JSON array or an object with a records array.');
+    if (records.length > 200) throw new Error('At most 200 AI usage records may be imported at once.');
+    const events = records.map(record => {
+      if (record?.review_execution_id && record.review_execution_id !== review.reviewExecutionId) {
+        throw new Error('A record is bound to a different review execution.');
+      }
+      return normalizeAIUsage(record, {reviewExecutionId: review.reviewExecutionId, reviewId: review.reviewId});
+    });
+    const deduped = dedupeResourceEvents(events);
+    const existing = telemetry.events;
+    const existingIds = new Set(existing.map(event => event.event_id));
+    const added = deduped.events.filter(event => !existingIds.has(event.event_id)).length;
+    const nonAI = existing.filter(event => event.event_type !== 'ai-usage');
+    const reconciled = reconcileAIUsage([...existing.filter(event => event.event_type === 'ai-usage'), ...deduped.events]);
+    telemetry = createTelemetry({
+      reviewId: review.reviewId, reviewExecutionId: review.reviewExecutionId,
+      method: review.method, app: review.app, events: [...nonAI, ...reconciled]
+    });
+    syncResourceSnapshot();
+    $('resource-status').textContent = `Imported ${added} AI usage record(s); ${deduped.duplicates.length} duplicate(s) skipped. Nothing was approved or changed.`;
+    if (factorDataset) estimateResourceUsage();
+    else if (review.resource) { review.resource.estimate = null; renderResourcePanel(review); }
+  } catch (err) {
+    $('resource-status').textContent = `AI usage import rejected: ${err.message}`;
+  } finally { ev.target.value = ''; }
+}
+
+async function importCodeCarbonFile(ev) {
+  const file = ev.target.files?.[0];
+  if (!file) return;
+  try {
+    if (!review) throw new Error('Analyze or open a review first.');
+    if (file.size > 2_000_000) throw new Error('File too large (maximum 2 MB).');
+    ensureReviewIdentity(review);
+    if (!telemetry) hydrateTelemetry(review);
+    const result = normalizeCodeCarbonRows(await file.text(), {reviewExecutionId: review.reviewExecutionId, reviewId: review.reviewId});
+    if (!result.events.length) throw new Error(result.warnings[0] || 'No usable CodeCarbon rows were found.');
+    const existing = telemetry.events.filter(event => event.event_type === 'codecarbon-measurement');
+    const overlap = assertNonOverlappingMeasurements([...existing, ...result.events]);
+    if (!overlap.ok) throw new Error(overlap.reason);
+    let added = 0;
+    for (const event of result.events) if (telemetry.addEvent(event)) added++;
+    syncResourceSnapshot();
+    $('resource-status').textContent = `Imported ${added} CodeCarbon measurement(s). ${result.warnings.slice(0, 2).join(' ')}`.trim();
+  } catch (err) {
+    $('resource-status').textContent = `CodeCarbon import rejected: ${err.message}`;
+  } finally { ev.target.value = ''; }
+}
+
+function estimateResourceUsage() {
+  if (!review?.resource || !factorDataset) return;
+  const events = (review.resource.events || []).filter(event => event.event_type === 'ai-usage');
+  if (!events.length) {
+    $('resource-status').textContent = 'Import AI usage records before estimating energy.';
+    return;
+  }
+  try {
+    const estimate = estimateAIEnergy({
+      dataset: factorDataset,
+      events,
+      license: factorDataset.license || factorDataset.methodology?.license || null
+    });
+    review.resource.estimate = estimate;
+    renderResourcePanel(review);
+    const mean = estimate.energy_wh?.mean;
+    if (typeof mean === 'number' && Number.isFinite(mean)) {
+      const coverage = estimate.coverage?.coverage;
+      const partial = estimate.status && estimate.status !== 'estimated' ? ' — partial estimate' : '';
+      $('resource-status').textContent = `Estimated ${mean.toFixed(3)} Wh with ${estimate.method}${coverage != null ? ` (coverage ${Math.round(coverage * 100)}%)` : ''}${partial}. This is an estimate, not a measurement.`;
+    } else {
+      $('resource-status').textContent = `No energy estimate: ${estimate.reason || 'the usage scope or model is unsupported.'}`;
+    }
+  } catch (err) {
+    $('resource-status').textContent = `Energy estimation rejected: ${err.message}`;
+  }
+}
+
+async function importFactorDataset(ev) {
+  const file = ev.target.files?.[0];
+  if (!file) return;
+  try {
+    if (!review) throw new Error('Analyze or open a review first.');
+    if (file.size > 2_000_000) throw new Error('File too large (maximum 2 MB).');
+    const text = await file.text();
+    const parsed = JSON.parse(text);
+    const dataset = parsed.dataset || parsed;
+    const isTokenIntensity = dataset.kind === 'token-intensity';
+    const validation = isTokenIntensity
+      ? validateTokenIntensityDataset(dataset, {rawText:text})
+      : validateCleerDataset(dataset, {rawText:text, license:parsed.license || parsed.meta?.license?.data || null});
+    if (!validation.ok) throw new Error(validation.errors[0] || 'Dataset did not validate.');
+    factorDataset = dataset;
+    factorName = file.name;
+    estimateResourceUsage();
+    if (!review.resource?.estimate?.energy_wh?.mean) {
+      $('resource-status').textContent += ' The factor dataset is bound only to this session and is not uploaded or stored in the review.';
+    }
+  } catch (err) {
+    $('resource-status').textContent = `Factor dataset rejected: ${err.message}`;
+  } finally { ev.target.value = ''; }
 }
 
 function updateCounts() {
@@ -325,6 +727,7 @@ function updateCounts() {
     ['Unresolved',review.questions.filter(q=>q.answer==='needs-investigation').length]
   ];
   $('counts').replaceChildren(...stats.map(([label,n])=>{const box=node('div',null,'stat');box.append(node('strong',n),node('span',label));return box;}));
+  if (review?.resource && $('resource-panel')) renderResourcePanel(review);
 }
 
 function renderQuestions() {
@@ -373,6 +776,7 @@ function renderQuestion(q) {
       const answer=q.aiProposal.suggestedAnswer;const why=`Reviewer accepted AI proposal: ${q.aiProposal.explanation}`;
       const next={...applyReviewerDecision(current,answer,why,{reviewer:review.context?.reviewer||'',origin:'ai-accepted'}),aiProposal:null};
       review.questions=review.questions.map(x=>x.id===q.id?next:x);
+      review.reviewRevision = (review.reviewRevision || 0) + 1;
       updateCounts();updateQuestionCard(next);proposal.remove();
       $('ai-message').textContent='Suggestion applied as a human decision; the rationale records the AI origin.';
       document.getElementById(`answer-${q.id}`)?.focus();
@@ -402,6 +806,7 @@ function updateQuestionCard(q){
 }
 function replaceQuestion(id,next){
   review.questions=review.questions.map(q=>q.id===id?next:q);
+  review.reviewRevision = (review.reviewRevision || 0) + 1;
   updateCounts();updateQuestionCard(next);
   const status=$('status-filter').value;
   if(status!=='all'&&next.answer!==status){
@@ -420,6 +825,7 @@ function importAISuggestions(){
     const importedFor={repository:review.repository.url,commitSha:review.commitSha,presetId:review.preset?.id||null,presetVersion:review.preset?.version||null};
     const byId=new Map(proposals.map(p=>[p.questionId,{...p,importedFor}]));
     review.questions=review.questions.map(q=>byId.has(q.id)?{...q,aiProposal:byId.get(q.id)}:q);
+    review.reviewRevision = (review.reviewRevision || 0) + 1;
     renderQuestions();$('ai-message').textContent=`Imported ${proposals.length} unapproved suggestions. Nothing was marked reviewed.`;
   }catch(err){$('ai-message').textContent=`Import rejected: ${err.message}`;}
 }
@@ -430,7 +836,12 @@ async function loadSavedReview(ev){
     for(const q of candidate.questions){
       if(q.aiProposal&&!q.aiProposal.importedFor)q.aiProposal.importedFor={repository:candidate.repository.url,commitSha:candidate.commitSha,presetId:candidate.preset?.id||null,presetVersion:candidate.preset?.version||null};
     }
-    discovery=null;$('inventory').hidden=true;review=candidate;showReview();updateMessage('Saved review opened locally; no network request made.');
+    discovery=null;$('inventory').hidden=true;review=candidate;
+    ensureReviewIdentity(review);
+    hydrateTelemetry(review);
+    showReview();
+    updateMessage('Saved review opened locally; no network request made.');
+    if (review.identityBackfilled) $('resource-status').textContent = 'A local execution identifier was backfilled for this legacy review. It is not the original execution identifier.';
   }catch(err){updateMessage(`Could not open review: ${err.message}`);}finally{ev.target.value='';}
 }
 init();

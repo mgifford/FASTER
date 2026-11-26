@@ -109,6 +109,61 @@ evaluation harness and the expanded browser WebMCP surface.
 - Use a fresh Pages workflow run rather than rerunning one with an existing artifact.
 - Tag releases after CI and a documented release note.
 
+## Resource accounting learnings (v0.4.0)
+
+- **CLEER is session-level, not request-level.** Its data schema publishes per-session figures for
+  fixed workloads and explicitly has no per-token intensities. Dividing a session total by guessed
+  tokens would have manufactured a metric. The estimator now refuses request-level CLEER estimates.
+- **A standard deviation is not a confidence interval.** Published SDs are preserved; lower/upper
+  bounds stay `null`. Aggregation states its correlation assumption.
+- **Licensing shapes the architecture.** CLEER data is CC BY-NC 4.0 and is imported locally, not
+  bundled. This is why the repository contains a schema, manifest and synthetic fixtures rather than
+  a copied dataset.
+- **Missing is not zero.** Cache-creation, reasoning and GPU categories frequently do not exist in a
+  provider or measurement record. They are `null`, and category coverage is reported.
+- **WebMCP telemetry is not model telemetry.** Tool calls reveal little about model routing, cached
+  context or inference energy. Response bytes cannot stand in for tokens.
+- **Short CodeCarbon runs are not benchmarks.** The test suite finishes in milliseconds; measurement
+  needs batching, a stable sampling interval and boundary checks. A real 3.3.3 Apple M2 smoke run
+  confirmed the importer's units and GPU-unavailable handling, but its noisy value is not reported.
+- **Monitoring has a cost.** The local synthetic benchmark measured roughly 0.1–0.3 ms extra on a
+  ~1.5 ms evidence run (about 10–17% in repeated runs), with events bounded at 400 and no network
+  polling. Absolute cost is small; proportion is not negligible for tiny workloads.
+- **The prompt-budget bug mattered.** The old double-counted size estimate dropped whole questions
+  while the prompt was well below its cap. Resource work made that inefficiency visible.
+
+## Controlled benchmark learnings (v0.5.0)
+
+- **The browser benchmark found a real defect.** Chrome 157 compiles HTML `pattern` attributes with
+  the `v` flag; the old unescaped `/` inside a character class made the repository URL pattern
+  invalid and logged a console error. The fixture run exposed it; the pattern is now escaped and a
+  test compiles it under `v`.
+- **Cold and warm are different measurements.** Browser launch (0.37–1.41 s across local runs),
+  first page load (0.18–0.24 s) and warm page load (~0.05–0.08 s) are not interchangeable. Report
+  them separately and repeat cold starts.
+- **File saving is not UI time.** Excluding `download.saveAs` from the step timers removed a large,
+  misleading tail from prompt/export timings.
+- **Recorded fixtures make the workflow repeatable.** The synthetic six-file repository produced
+  stable question/evidence counts without live GitHub variability; live mode remains a separate
+  experiment.
+- **Fixture results are still not energy.** The browser run is wall-clock only; CodeCarbon wrapping is
+  optional and must document the browser-descendant boundary.
+
+## Resource-aware evaluation learnings (v0.6.0)
+
+- **A comparison is mostly an honesty exercise.** Four of five modes had no compatible record; the
+  builder had to show `unavailable` rather than fabricate zeros or reuse the Django baseline under a
+  different target.
+- **Quality and resources have different targets.** The preserved 0.3.0 precision/recall baseline is
+  for Django; the deterministic benchmark is a synthetic fixture. Merging them would create a false
+  comparison.
+- **Human review time needs an explicit boundary.** Start/Finish buttons measure a wall-clock session,
+  not pure task time. The review stores the basis so the number is not mistaken for effort or energy.
+- **AI-assisted labels need a visible state.** Precision/recall cells retain `ai-assisted-unconfirmed`
+  until human confirmation; only a confirmed record can be called measured quality.
+- **Wall-clock and request counts do not become energy.** The comparison builder leaves energy and
+  energy-per-verified-decision cells null unless an imported estimate exists.
+
 ## Next priorities
 
 1. Obtain independent human confirmation of the 25 pilot labels; re-run `npm run evaluate`.

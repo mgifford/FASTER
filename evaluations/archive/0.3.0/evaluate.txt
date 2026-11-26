@@ -1,0 +1,44 @@
+
+> faster@0.3.0 evaluate
+> node scripts/evaluate-evidence.mjs
+
+# Evidence evaluation: https://github.com/django/django @ c67d872765e0
+
+- Labelled passages: 25
+- Relevant passages: 19
+- Candidates: 20 (0 unlabelled)
+- Relevant found: 14
+- Relevant missed: 5
+- False positives: 6
+- Precision: **70.0%**
+- Recall: **73.7%**
+
+| Question | Source | Line | Relevance | Found | Evidence |
+| --- | --- | ---: | --- | --- | --- |
+| I18N-001 | docs/topics/i18n/index.txt | 17 | relevant | yes | I18N-001-E1 |
+| I18N-001 | docs/topics/i18n/index.txt | 20 | relevant | yes | I18N-001-E4 |
+| I18N-001 | docs/topics/i18n/index.txt | 21 | relevant | yes | I18N-001-E7 |
+| I18N-001 | docs/topics/i18n/index.txt | 31 | relevant | **missed** | — |
+| I18N-001 | docs/topics/i18n/index.txt | 66 | relevant | **missed** | — |
+| I18N-001 | docs/internals/security.txt | 191 | irrelevant | yes | I18N-001-E2 |
+| I18N-001 | docs/internals/security.txt | 194 | irrelevant | yes | I18N-001-E5 |
+| I18N-001 | docs/internals/security.txt | 248 | irrelevant | yes | I18N-001-E8 |
+| I18N-001 | docs/releases/security.txt | 386 | relevant | yes | I18N-001-E9 |
+| I18N-001 | docs/releases/security.txt | 164 | relevant | yes | I18N-001-E6 |
+| I18N-001 | docs/releases/security.txt | 109 | relevant | yes | I18N-001-E3 |
+| I18N-001 | PR #21970 |  | irrelevant | yes | I18N-001-E10 |
+| SEC-001 | docs/topics/security.txt | 2 | relevant | yes | SEC-001-E3 |
+| SEC-001 | docs/topics/security.txt | 5 | relevant | yes | SEC-001-E9 |
+| SEC-001 | docs/topics/security.txt | 33 | relevant | **missed** | — |
+| SEC-001 | docs/topics/security.txt | 96 | relevant | **missed** | — |
+| SEC-001 | docs/topics/security.txt | 128 | relevant | **missed** | — |
+| SEC-001 | docs/internals/security.txt | 2 | relevant | yes | SEC-001-E1 |
+| SEC-001 | docs/internals/security.txt | 6 | relevant | yes | SEC-001-E7 |
+| SEC-001 | docs/releases/security.txt | 2 | relevant | yes | SEC-001-E2 |
+| SEC-001 | docs/releases/security.txt | 6 | relevant | yes | SEC-001-E8 |
+| SEC-001 | .github/SECURITY.md | 1 | relevant | yes | SEC-001-E4 |
+| SEC-001 | .github/SECURITY.md | 3 | relevant | yes | SEC-001-E10 |
+| SEC-001 | PR #22316 |  | irrelevant | yes | SEC-001-E5 |
+| SEC-001 | PR #22314 |  | irrelevant | yes | SEC-001-E6 |
+
+No AI proposals in this review.

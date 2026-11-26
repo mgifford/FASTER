@@ -42,12 +42,26 @@ The exported review JSON includes:
   "schemaVersion": "0.2.0",
   "generatedAt": "2026-11-19T00:00:00.000Z",
   "retrievedAt": "2026-11-19T00:00:00.000Z",
+  "reviewId": "rv-<32 hex>",
+  "reviewExecutionId": "rex-<uuid>",
+  "reviewRevision": 0,
+  "method": "deterministic-faster",
+  "app": {"version": "0.6.0", "revision": "dev", "source": "https://github.com/mgifford/FASTER"},
+  "humanReview": {"startedAt": null, "finishedAt": null, "durationMs": null, "basis": "wall-clock-session"},
   "repository": {"url": "https://github.com/owner/repository"},
   "commitSha": "<resolved-commit>",
   "publishedLinks": [],
   "preset": {"id": "general", "title": "General cross-cutting review", "kind": "community-starter", "status": "experimental", "version": "0.2.0"},
   "context": {"targetType": "library", "reviewPurpose": "readiness review", "requestedDocument": "", "scopePath": "", "reviewer": "Ada Example"},
   "selectedAreas": ["accessibility", "security"],
+  "resource": {
+    "schema_version": "1.0.0",
+    "review_id": "rv-<32 hex>",
+    "review_execution_id": "rex-<uuid>",
+    "summary": {},
+    "events": [],
+    "quality": {"completeness": "complete", "missing": [], "notes": []}
+  },
   "scope": {
     "filesInspected": [],
     "discussionsInspected": [],
@@ -69,6 +83,24 @@ The exported review JSON includes:
 ```
 
 The inventory is the discovery result, not proof that every file was inspected. `filesInspected` lists only successfully fetched sources; `retrievedAt` records when the discussion/source snapshot was taken. The example is schematic and does not claim that `owner/repository` exists or has been scanned.
+
+`humanReview` records optional Start/Finish wall-clock session time. It is not a pure task-time
+estimate and is never converted into energy. `reviewId` is deterministic from the review provenance;
+`reviewExecutionId` is unique to one run.
+`reviewRevision` increments when a human decision or imported proposal changes review state, so a
+WebMCP read can be identified as repeated against unchanged state. The optional `resource` section
+uses the separate resource event schema in [`data/resource/schema.json`](../data/resource/schema.json)
+and never changes a question answer. Saved reviews from 0.1.0/0.2.0 without these fields remain
+loadable; an execution identifier is backfilled locally and marked as such.
+
+## Resource evidence
+
+Resource evidence is optional and versioned separately (`schema_version` `1.0.0`). It is bound to
+`review_execution_id`, not merged into the review decision model. Events cover GitHub requests,
+cache use, evidence processing, WebMCP invocations, prompt metadata, imported AI usage and CodeCarbon
+measurements. Missing values are `null`; a measured zero remains zero. The public export uses an
+allowlist and strips prompts, responses, reviewer identity, local paths and project/location fields.
+See [`RESOURCE-METHODOLOGY.md`](RESOURCE-METHODOLOGY.md).
 
 ## Evidence requirements
 

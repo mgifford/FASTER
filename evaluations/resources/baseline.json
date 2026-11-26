@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at": "2026-11-25",
+  "status": "archived-quality-baseline",
+  "faster": {
+    "version": "0.3.0",
+    "revision": "b51b477f2682b0fd889614ea9bf39bed185fc963"
+  },
+  "target": {
+    "repository": "https://github.com/django/django",
+    "commit_sha": "c67d872765e05ebd009fadf7de8d834b01bae9e4",
+    "review_pack": { "id": "general", "version": "0.2.0" }
+  },
+  "quality": {
+    "labels": 25,
+    "relevant_labels": 19,
+    "candidates": 20,
+    "found_relevant": 14,
+    "missed_relevant": 5,
+    "false_positives": 6,
+    "precision": 0.7,
+    "recall": 0.7368421052631579,
+    "ai_proposals": 0
+  },
+  "resources": {
+    "github_requests": null,
+    "documents_retrieved": null,
+    "cache_hits": null,
+    "webmcp_invocations": null,
+    "ai_requests": null,
+    "token_categories": null,
+    "remote_inference_energy_wh": null,
+    "local_energy_wh": null,
+    "local_emissions_gco2e": null,
+    "energy_per_verified_decision_wh": null,
+    "measurement_coverage": "unavailable",
+    "verified_decisions": null,
+    "reason": "FASTER 0.3.0 had no resource telemetry or energy measurement. Do not infer these values from elapsed time or request counts."
+  },
+  "archive": "evaluations/archive/0.3.0/baseline.json",
+  "limitations": [
+    "Labels are AI-assisted and need independent human confirmation.",
+    "The fixture predates several evidence-discovery improvements.",
+    "No energy or provider usage was measured.",
+    "No verified-decision count was recorded in a form suitable for a per-decision metric."
+  ]
+}

@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/mgifford/FASTER/data/resource/schema.json",
+  "title": "FASTER resource evidence event",
+  "description": "Version 1.0.0. Metadata-only resource evidence. Missing values are null, never zero. The JavaScript validator in src/resource-evidence.js is the runtime contract; this schema documents the shared shape.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "event_type",
+    "event_id",
+    "review_execution_id",
+    "recorded_at",
+    "occurred_at",
+    "source",
+    "quality"
+  ],
+  "additionalProperties": true,
+  "properties": {
+    "schema_version": { "const": "1.0.0" },
+    "event_type": {
+      "enum": [
+        "ai-usage",
+        "github-request",
+        "cache",
+        "inventory",
+        "retrieval",
+        "evidence-processing",
+        "webmcp-invocation",
+        "prompt-generated",
+        "prompt-downloaded",
+        "export",
+        "codecarbon-measurement",
+        "review-execution"
+      ]
+    },
+    "event_id": { "type": "string", "pattern": "^[A-Za-z0-9:_-]{8,80}$" },
+    "review_execution_id": { "type": "string", "minLength": 1 },
+    "review_id": { "type": ["string", "null"] },
+    "recorded_at": { "$ref": "#/$defs/timestamp" },
+    "occurred_at": { "$ref": "#/$defs/timestamp" },
+    "duration_ms": { "type": ["number", "null"], "minimum": 0 },
+    "source": { "$ref": "#/$defs/source" },
+    "quality": { "$ref": "#/$defs/quality" },
+    "accounting": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "scope": { "type": "string" },
+        "counted": { "type": "boolean" }
+      }
+    },
+    "measurements": { "type": "object" },
+    "provider": { "type": ["string", "null"] },
+    "client": { "type": ["string", "null"] },
+    "usage_scope": { "enum": ["request", "session", null] },
+    "workload": { "type": ["string", "null"] },
+    "tokens": { "$ref": "#/$defs/tokens" },
+    "performance": { "type": ["object", "null"] },
+    "cost": { "type": ["object", "null"] },
+    "energy": { "type": ["object", "null"] },
+    "model": {
+      "type": ["object", "null"],
+      "properties": {
+        "requested": { "type": ["string", "null"] },
+        "resolved": { "type": ["string", "null"] },
+        "version": { "type": ["string", "null"] },
+        "match": { "enum": ["exact", "documented_alias", "explicit_proxy", "ambiguous", "unsupported", "unknown", null] }
+      }
+    },
+    "provider_usage": { "type": ["object", "null"] },
+    "normalization": {
+      "type": "object",
+      "properties": {
+        "adapter": { "type": "string" },
+        "version": { "type": "string" },
+        "notes": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  },
+  "$defs": {
+    "timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "source": {
+      "type": "object",
+      "required": ["adapter", "method", "confidence"],
+      "properties": {
+        "adapter": { "type": "string", "minLength": 1 },
+        "method": { "type": "string", "minLength": 1 },
+        "confidence": {
+          "enum": ["measured", "provider-reported", "derived", "estimated", "unavailable"]
+        },
+        "reference": { "type": ["string", "null"] }
+      }
+    },
+    "quality": {
+      "type": "object",
+      "required": ["completeness", "missing", "notes"],
+      "properties": {
+        "completeness": { "enum": ["complete", "partial", "estimated", "unavailable"] },
+        "missing": { "type": "array", "items": { "type": "string" } },
+        "notes": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "tokens": {
+      "type": "object",
+      "required": ["input_total", "uncached_input", "cache_creation", "cache_read", "output", "reasoning", "basis"],
+      "properties": {
+        "input_total": { "type": ["integer", "null"], "minimum": 0 },
+        "uncached_input": { "type": ["integer", "null"], "minimum": 0 },
+        "cache_creation": { "type": ["integer", "null"], "minimum": 0 },
+        "cache_read": { "type": ["integer", "null"], "minimum": 0 },
+        "output": { "type": ["integer", "null"], "minimum": 0 },
+        "reasoning": { "type": ["integer", "null"], "minimum": 0 },
+        "reasoning_included_in_output": { "type": ["boolean", "null"] },
+        "basis": {
+          "enum": ["provider-reported", "client-reported", "estimated", "unavailable"]
+        }
+      }
+    }
+  }
+}

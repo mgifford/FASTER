@@ -7,7 +7,26 @@
 - [x] Bounded source, issue and PR discovery; line-level candidate snippets with source links.
 - [x] Draft answers, human rationale, separate AI proposals, Markdown/JSON export, saved-review import.
 - [x] Read-only draft WebMCP integration with no-AI normal-browser fallback.
-- [x] Data validation and 43 unit tests.
+- [x] Data validation and 43 unit tests (116 after v0.6.0).
+
+## Resource accounting Phases 0–2 (2026-11-25)
+
+- [x] Archived 0.3.0 quality baseline and fixture checksums before harness changes.
+- [x] Stable review/execution identifiers and review revision.
+- [x] Metadata-only telemetry: GitHub requests/cache/bytes/retries, evidence processing, WebMCP, prompt metadata.
+- [x] Provider-neutral AI usage import with request/session reconciliation and missing-as-null preservation.
+- [x] CLEER dataset validation, model matching, session estimation and explicit request-level refusal.
+- [x] Token-intensity dataset interface with synthetic fixtures; no real coefficients bundled.
+- [x] Optional CodeCarbon CSV import with boundary/overlap rejection and undetected-GPU null handling.
+- [x] Accessible resource panel and sanitized resource-evidence export.
+- [x] Telemetry overhead benchmark (`npm run resource:overhead`).
+- [x] Phase 3: controlled offline-fixture browser benchmark and batched command benchmark.
+- [ ] Phase 3: committed CodeCarbon energy measurement of the browser workload.
+- [x] Phase 4: resource-aware evaluation metrics, optional human review timing and a generated five-mode comparison with explicit unavailable states.
+- [ ] Phase 4: human-confirmed labels and a quality-bearing mode record.
+- [ ] Phase 5: actual provider usage in prompt-vs-WebMCP experiments.
+- [ ] Phase 6: sustainability review questions and resource-evidence discovery in reviewed repositories.
+- [ ] Phase 7: Tune My Repos aggregation and observational budgets.
 
 ## Phase 0 remediation (2026-11-19)
 

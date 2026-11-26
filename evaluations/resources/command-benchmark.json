@@ -1,0 +1,29 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at": "2026-11-25T18:25:50.598Z",
+  "workload": "evaluate",
+  "command": "npm run evaluate",
+  "runs": 10,
+  "warmup_runs": 2,
+  "wall_clock_ms": {
+    "median": 132.01,
+    "min": 121.82,
+    "max": 160.728,
+    "total": 1331.704
+  },
+  "environment": {
+    "node": "v22.20.0",
+    "platform": "darwin",
+    "arch": "arm64"
+  },
+  "measurement": {
+    "basis": "process wall-clock time from Node",
+    "not_measured": [
+      "CPU time",
+      "energy",
+      "remote inference",
+      "CI runner billable time"
+    ],
+    "note": "Short runs are sensitive to startup and scheduling. CodeCarbon wrapping is optional; do not present this as an energy measurement."
+  }
+}

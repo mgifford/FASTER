@@ -87,6 +87,23 @@ Implement adapters in stages: manual prompt import (done), browser-provided AI (
 
 Record method, model identifier if supplied, prompt version, timestamp, cited evidence IDs and *unapproved status*. Reject fabricated citations, hidden source URLs, unsupported metrics and anything that tries to publish externally.
 
+## Prompt metadata and resource evidence
+
+The optional AI workflow now records metadata only: prompt ID, format version, review execution,
+question IDs, evidence count, UTF-8 bytes, truncation and a SHA-256 content hash. The prompt text is
+not stored. Generating or downloading a prompt is not evidence that inference occurred.
+
+Provider-neutral AI usage records can be imported from an AI client or exported provider usage. The
+normalizer preserves input/cache/reasoning categories and refuses to add request and session records
+for the same session. It does not ask a model to report its own energy and does not convert WebMCP
+response bytes into token counts.
+
+WebMCP tool telemetry is deliberately separate from provider telemetry. FASTER can see that an agent
+called a read-only tool; it cannot see the model, cached context, reasoning tokens, provider retries
+or inference energy. Those fields remain unavailable unless a provider record is imported. CLEER
+publishes per-session figures only, so request-level CLEER energy is reported as unsupported. See
+[`RESOURCE-METHODOLOGY.md`](RESOURCE-METHODOLOGY.md) and [`CLEER.md`](CLEER.md).
+
 ## Future conventional MCP service
 
 A real remote MCP server would be a separate service with authenticating clients, rate-limited GitHub ingestion, immutable cache by SHA, size bounds, scoped OAuth for authorized writes, security review, logs and resource caps. GitHub Pages alone cannot host it. A lightweight Cloudflare Worker is one possible backend, but should not become a requirement for static development; see `docs/DEPLOYMENT.md`.

@@ -1,0 +1,87 @@
+{
+  "schemaVersion": "1.1.0",
+  "generatedAt": "2026-11-25",
+  "dataUpdated": "2026-11-25",
+  "methodology": {
+    "engine": "SYNTHETIC-TEST-ONLY",
+    "accounting": "SYNTHETIC-TEST-ONLY",
+    "capability_and_cost_source": "synthetic",
+    "capability_and_cost_snapshot": "2026-11"
+  },
+  "scenario": {
+    "grid": "synthetic test scenario",
+    "grid_gco2e_per_kwh": 500,
+    "facility": "synthetic test facility",
+    "note": "Fabricated values for parser and estimator tests only. Not CLEER data and not an environmental estimate."
+  },
+  "workloads": {
+    "chat.light": {
+      "use_case": "Chat",
+      "tier": "Light",
+      "unit": "one synthetic session",
+      "description": "Synthetic one-exchange session."
+    },
+    "agentic.typical": {
+      "use_case": "Agentic",
+      "tier": "Typical",
+      "unit": "one synthetic session",
+      "description": "Synthetic multi-step session."
+    }
+  },
+  "models": [
+    {
+      "name": "Synthetic Model A",
+      "kind": "Closed",
+      "provider": "Synthetic Provider",
+      "serving": "GPU",
+      "estimation_basis": "synthetic test values",
+      "confidence": 0.9,
+      "hardware": "Synthetic GPU",
+      "release_month": "2026-01",
+      "proxies": [],
+      "results": {
+        "chat.light": {
+          "energy_wh": { "mean": 1.0, "sd": 0.1 },
+          "carbon_gco2e": { "mean": 0.5, "sd": 0.05 },
+          "cost_usd": 0.01,
+          "energy_components_wh": { "accelerator": 0.4, "host": 0.3, "idle": 0.1, "cooling": 0.2 },
+          "carbon_components_gco2e": { "operational": 0.45, "embodied": 0.04, "construction": 0.01 }
+        },
+        "agentic.typical": {
+          "energy_wh": { "mean": 5.0, "sd": 0.5 },
+          "carbon_gco2e": { "mean": 2.5, "sd": 0.25 },
+          "cost_usd": 0.05,
+          "energy_components_wh": { "accelerator": 2.0, "host": 1.5, "idle": 0.5, "cooling": 1.0 },
+          "carbon_components_gco2e": { "operational": 2.2, "embodied": 0.25, "construction": 0.05 }
+        }
+      }
+    },
+    {
+      "name": "Synthetic Model B",
+      "kind": "Open",
+      "provider": "Synthetic Provider",
+      "serving": "TPU",
+      "estimation_basis": "synthetic test values",
+      "confidence": null,
+      "hardware": "Synthetic TPU",
+      "release_month": null,
+      "proxies": [],
+      "results": {
+        "chat.light": {
+          "energy_wh": { "mean": 2.0, "sd": null },
+          "carbon_gco2e": { "mean": 1.0, "sd": null },
+          "cost_usd": null,
+          "energy_components_wh": { "accelerator": 0.8, "host": 0.6, "idle": 0.2, "cooling": 0.4 },
+          "carbon_components_gco2e": { "operational": 0.9, "embodied": 0.08, "construction": 0.02 }
+        },
+        "agentic.typical": {
+          "energy_wh": { "mean": 8.0, "sd": null },
+          "carbon_gco2e": { "mean": 4.0, "sd": null },
+          "cost_usd": null,
+          "energy_components_wh": { "accelerator": 3.2, "host": 2.4, "idle": 0.8, "cooling": 1.6 },
+          "carbon_components_gco2e": { "operational": 3.6, "embodied": 0.32, "construction": 0.08 }
+        }
+      }
+    }
+  ]
+}

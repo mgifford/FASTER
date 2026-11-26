@@ -1,5 +1,77 @@
 # Changelog
 
+## 0.6.0 - Resource-aware evaluation and comparison (2026-11-25)
+
+- Added optional human review session timing (Start/Finish) to the review model, saved review,
+  Markdown export and accessible results panel. It is wall-clock Start/Finish time, not a pure task
+  estimate or energy measurement.
+- Extended the offline evaluation harness with reviewed-decision completeness, human review time,
+  contradiction candidates, proposal acceptance/difference/pending counts, invalid citations,
+  optional unsupported-conclusion and misleading-citation label flags, and explicit
+  human-confirmed/mixed/AI-assisted label status.
+- Added deterministic mode records and a five-mode comparison builder. Missing modes and energy stay
+  `unavailable`; AI-assisted quality stays distinct from human-confirmed quality; wall-clock and
+  request counts are never converted into energy.
+- Added a generated comparison from the controlled deterministic browser fixture plus the preserved
+  0.3.0 reference baseline. Only the deterministic workflow resources are populated;
+  quality, energy and the other four modes remain unavailable.
+- Added `evaluate-resources`, `mode-from-benchmark` and `build-comparison` scripts and tests.
+- Added a runnable `evaluate:resources:example` using the committed Django pilot, created output
+  directories automatically, and replaced placeholder commands with explicitly labelled paths.
+- Noted that interactive zsh does not treat leading `#` lines as comments by default; command blocks
+  in the README now avoid comment-only lines.
+- Added `HANDOFF.md` and `docs/OPEN_ITEMS.md` with verification evidence, release steps, remaining
+  experiment blockers and deferred hardening items.
+- Test suite now 116 tests.
+
+## 0.5.0 - Controlled browser and command benchmarks (2026-11-25)
+
+- Added a reproducible offline-fixture browser benchmark (`scripts/browser-benchmark.mjs`) covering
+  discovery, analysis, prompt generation, recorded proposal import and review export. Cold browser
+  startup and cold page load are reported separately from warm runs.
+- Added synthetic GitHub API fixtures and a dependency-free static benchmark server under
+  `benchmarks/`; fixture mode makes no live repository request. Live-network mode is a separate
+  optional experiment.
+- Added a batched command benchmark (`scripts/command-benchmark.mjs`) for `npm run evaluate`,
+  `npm run check` and the telemetry-overhead workload.
+- Recorded wall-clock browser and command observations in `evaluations/resources/`; documented the
+  CodeCarbon process/descendant wrapping for both benchmarks.
+- Fixed the repository URL HTML `pattern` so it compiles under the `v`-flag rules used by current
+  Chrome; the browser benchmark no longer reports that console error.
+- Documented Playwright as an optional, non-persistent benchmark dependency and preserved the
+  no-browser/no-Python normal test path.
+- Added Phase 3 benchmark/fixture tests; test suite now 116 tests.
+
+## 0.4.0 - CLEER-ready resource accounting (2026-11-25)
+
+- Archived the 0.3.0 quality baseline (43/43 tests, 70.0% precision, 73.7% recall) before changing
+  the evaluation harness; recorded fixture checksums, target SHA and unavailable resource coverage.
+- Added stable deterministic `reviewId`, per-execution `reviewExecutionId` and review revision
+  identifiers, plus a synchronous, tested SHA-256 implementation for metadata hashes.
+- Added bounded, metadata-only telemetry for GitHub request type/status/duration/bytes, immutable
+  cache hits and misses, retries and rate limits; evidence processing counters and wall-clock time;
+  WebMCP invocations, repeated reads, result sizes and failures; and prompt size/hash/truncation.
+- Added no-network provider-neutral AI usage import for Anthropic-shaped, OpenAI-shaped and canonical
+  records. Preserved cache creation/read and reasoning categories; prevented request/session double
+  counting; made missing categories `null` rather than zero.
+- Added a validated CLEER dataset import and session estimator with checksum, license and component
+  checks, explicit model-match states, published mean/SD preservation and no invented bounds.
+  Request-level CLEER energy is explicitly unsupported because CLEER publishes per-session figures
+  only.
+- Added a separate, explicitly labelled token-intensity dataset interface and synthetic fixtures for
+  testing; no real coefficients are bundled.
+- Added optional CodeCarbon 3.x CSV import with kWh→Wh and kgCO2e→gCO2e conversion, boundary/overlap
+  rejection and undetected-GPU handling as `null`, plus macOS/zsh documentation and a batched
+  measurement procedure.
+- Added a sanitized resource-evidence export, optional resource section in review JSON/Markdown, and
+  an accessible resource panel with local AI usage and CodeCarbon import controls.
+- Fixed the AI prompt truncation double-count so a normal full review is not silently dropped while
+  the prompt is below its cap; oversized bundles are pruned from the end and marked partial.
+- Added a telemetry-overhead benchmark (`npm run resource:overhead`), 57 new tests (100 total), and
+  versioned resource schema, factor manifest and documentation.
+- Preserved static-first GitHub Pages deployment, no mandatory backend/AI/Python, existing saved
+  reviews, human decision control, offline evaluation and AGPL-3.0-only licensing.
+
 ## 0.3.0 - Phase 1 discovery, evaluation and WebMCP (2026-11-20)
 
 - Renamed the project **FASTER** (Framework for Accessible, Secure, Traceable, Evidence-based Review); the product remains the Repository Review Assistant.

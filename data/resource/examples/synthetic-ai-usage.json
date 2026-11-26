@@ -1,0 +1,43 @@
+[
+  {
+    "note": "Synthetic provider-shaped record for importer demonstration. No real inference occurred.",
+    "provider": "example-anthropic",
+    "client": "synthetic-client",
+    "client_version": "0.0.0",
+    "model": {
+      "requested": "synthetic-model-a",
+      "resolved": "synthetic-model-a",
+      "version": "synthetic"
+    },
+    "request_id": "req-synthetic-001",
+    "session_id": "sess-synthetic-001",
+    "occurred_at": "2026-11-25T12:00:00Z",
+    "duration_ms": 1200,
+    "time_to_first_token_ms": 210,
+    "tool_calls": 2,
+    "usage": {
+      "input_tokens": 12000,
+      "cache_creation_input_tokens": 2000,
+      "cache_read_input_tokens": 3000,
+      "output_tokens": 800
+    }
+  },
+  {
+    "note": "Synthetic OpenAI-shaped record for importer demonstration. No real inference occurred.",
+    "provider": "example-openai",
+    "client": "synthetic-client",
+    "model": {
+      "requested": "synthetic-model-b",
+      "resolved": "synthetic-model-b"
+    },
+    "request_id": "req-synthetic-002",
+    "session_id": "sess-synthetic-002",
+    "occurred_at": "2026-11-25T12:05:00Z",
+    "usage": {
+      "prompt_tokens": 9000,
+      "prompt_tokens_details": { "cached_tokens": 1000 },
+      "completion_tokens": 600,
+      "completion_tokens_details": { "reasoning_tokens": 200 }
+    }
+  }
+]

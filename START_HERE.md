@@ -4,7 +4,7 @@ This project is a working **generic GitHub repository review assistant**, not a 
 
 ## For a reviewer
 
-Run `python3 -m http.server 8000` and visit `http://localhost:8000`. Enter a public repository, leave the ref blank unless a version matters, choose a review pack and areas, then **Discover repository**. Review the document inventory and suggested type, select up to 16 documents, and **Analyze selected documents**. The app builds an editable draft; do not treat it as an accessibility, security, sustainability or standards conformance finding. Save JSON to resume; export Markdown for discussion. Copy/download the AI prompt only if you choose to share evidence with your AI provider.
+Run `python3 -m http.server 8000` and visit `http://localhost:8000`. Enter a public repository, leave the ref blank unless a version matters, choose a review pack and areas, then **Discover repository**. Review the document inventory and suggested type, select up to 16 documents, and **Analyze selected documents**. The app builds an editable draft; do not treat it as an accessibility, security, sustainability or standards conformance finding. Save JSON to resume; export Markdown for discussion. Copy/download the AI prompt only if you choose to share evidence with your AI provider. After analysis, the optional resource panel can import an AI usage record or a CodeCarbon CSV; neither import changes a review answer.
 
 ## For an AI coding agent
 
@@ -41,3 +41,9 @@ Run `python3 -m http.server 8000` and visit `http://localhost:8000`. Enter a pub
 | What does the first generic pilot show? | `docs/PILOT.md` |
 | What did we learn while building it? | `docs/LEARNINGS.md` |
 | How are evidence and AI proposals evaluated? | `docs/EVALUATION.md` |
+| What resources does a review consume, and what is not measured? | `docs/RESOURCE-METHODOLOGY.md` |
+| How is CLEER imported, and why can it not estimate per-request energy? | `docs/CLEER.md` |
+| How do I measure locally with CodeCarbon on macOS? | `docs/CODECARBON.md` |
+| How are review modes compared, and what is the baseline? | `docs/RESOURCE-EVALUATION.md` and `evaluations/resources/README.md` |
+| How is the browser review workflow benchmarked? | `docs/BROWSER-BENCHMARK.md` |
+| What is the current handoff and what remains? | `HANDOFF.md` and `docs/OPEN_ITEMS.md` |

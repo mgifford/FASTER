@@ -1,5 +1,12 @@
 # Complete implementation prompt: Repository Review Assistant
 
+> **Implementation status (2026-11-25, v0.6.0):** Phases 0–2 of the CLEER-compatible resource
+> accounting work are implemented, together with the optional CodeCarbon import foundation. See
+> [`RESOURCE-METHODOLOGY.md`](RESOURCE-METHODOLOGY.md), [`CLEER.md`](CLEER.md),
+> [`CODECARBON.md`](CODECARBON.md) and [`RESOURCE-EVALUATION.md`](RESOURCE-EVALUATION.md). The 0.3.0
+> quality baseline is archived in `evaluations/archive/0.3.0/`. No controlled AI experiment or
+> measured energy saving exists yet.
+
 > **Give this entire file, plus the ZIP, to your coding agent.** Follow it step by step. This is a consolidated prompt for improving the **existing code**, not a request to design a new application from scratch. The app must start with an ordinary public GitHub repository, not with W3C.
 
 ## 0. Role, purpose and non-negotiable framing

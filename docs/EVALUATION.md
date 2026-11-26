@@ -65,6 +65,16 @@ An array of objects:
 - **Recall:** relevant labels found / all relevant labels.
 - **Missed relevant:** labelled relevant passages the sampled evidence did not surface.
 - **False positives:** labelled irrelevant candidates that the evidence did find.
+- **Human-verified decisions:** questions with `reviewState: human-reviewed`; a justified
+  `needs-investigation` answer counts as verified.
+- **Review completeness:** human-reviewed questions / all questions.
+- **Human review time:** optional wall-clock Start/Finish session time, not pure task time.
+- **Proposal accounting:** imported, accepted, differing from the human answer, pending, and
+  invalid-citation counts.
+- **Label status:** `human-confirmed`, `mixed` or `ai-assisted-unconfirmed`. AI-assisted precision
+  and recall are not presented as human-confirmed quality evidence.
+- **Contradiction candidates:** evidence flagged with a possible contradiction hint, never a
+  conclusion.
 
 These are small-sample diagnostics, not a conformance score. Do not publish them as a general
 quality percentage.
@@ -91,6 +101,24 @@ proposal; human decisions remain separate.
 
 The label file is the human answer key. Keep it under version control when it is safe to do
 so, and record the repository and commit it applies to.
+
+## Resource-aware evaluation
+
+The quality harness is unchanged. Resource evidence is evaluated separately and bound by
+`review_execution_id`:
+
+- GitHub request/cache/retry counters and evidence-processing counters from the review's
+  `resource` section;
+- imported AI token categories with coverage, never missing-as-zero;
+- CLEER session estimates (request-level CLEER energy remains unsupported);
+- optional CodeCarbon local measurements with boundary and hardware coverage.
+
+`docs/RESOURCE-EVALUATION.md` defines the functional units and the five review modes. The 0.3.0
+baseline is archived in `evaluations/archive/0.3.0/`; the comparison template in
+`evaluations/resources/` uses `unavailable` for every unmeasured value.
+
+No energy-per-verified-decision value is available yet. Do not calculate one from elapsed time,
+request counts, prompt bytes or a partial energy estimate without labelling the boundary.
 
 ## Limits
 

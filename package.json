@@ -1,7 +1,7 @@
 {
   "name": "faster",
-  "description": "FASTER — Framework for Accessible, Secure, Traceable, Evidence-based Review. Experimental repository review assistant.",
-  "version": "0.3.0",
+  "description": "FASTER \u2014 Framework for Accessible, Secure, Traceable, Evidence-based Review. Experimental repository review assistant.",
+  "version": "0.6.0",
   "private": true,
   "license": "AGPL-3.0-only",
   "repository": {
@@ -14,7 +14,18 @@
     "test": "node --test tests/*.test.mjs",
     "validate": "node scripts/validate-data.mjs",
     "check": "npm run validate && npm test",
-    "evaluate": "node scripts/evaluate-evidence.mjs"
+    "evaluate": "node scripts/evaluate-evidence.mjs",
+    "import:ai": "node scripts/import-ai-usage.mjs",
+    "import:codecarbon": "node scripts/import-codecarbon.mjs",
+    "import:cleer": "node scripts/import-cleer-factors.mjs",
+    "resource:overhead": "node scripts/resource-benchmark.mjs",
+    "estimate:resources": "node scripts/estimate-resources.mjs",
+    "benchmark:browser": "node scripts/browser-benchmark.mjs",
+    "benchmark:commands": "node scripts/command-benchmark.mjs",
+    "evaluate:resources": "node scripts/evaluate-resources.mjs",
+    "build:comparison": "node scripts/build-comparison.mjs",
+    "mode:benchmark": "node scripts/mode-from-benchmark.mjs",
+    "evaluate:resources:example": "node scripts/evaluate-resources.mjs --review evaluations/pilot-django-review.json --labels evaluations/pilot-django-2026-11-20.json --mode deterministic-faster --output .tmp/django-mode.json"
   },
   "engines": {
     "node": ">=20"

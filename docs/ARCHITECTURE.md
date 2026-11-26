@@ -40,6 +40,7 @@ The **review engine** and **review pack** are separate. The same repository snap
 | UI | Scope intake, evidence inspection, questions, approval | `index.html`, `src/main.js`, `styles.css` |
 | AI adapter | Optional proposal generation by user's AI | Manual prompt/export now; pluggable adapters later |
 | Browser WebMCP | Tool access for compatible in-browser agent | `src/webmcp.js` read-only |
+| Resource accounting | Metadata-only telemetry, imported usage/measurement evidence, CLEER estimation and sanitized export | `src/resource-*.js`, `src/cleer-estimator.js` |
 | Remote MCP | Standard MCP endpoint with auth, rate limits | **Not built**; would require backend |
 
 ## Important technical choices
@@ -48,7 +49,35 @@ The **review engine** and **review pack** are separate. The same repository snap
 - Preserve immutable URL for repository file contents at a resolved commit SHA. Issue/PR pages are not immutable, so include retrieval date and state for future improvements.
 - Keep layers provider-neutral: `analyzeRepository` should not know anything about WebMCP, a model vendor, or W3C. `evaluateReviewPack` should not fetch external URLs directly.
 - Return warnings for truncated trees, skipped files, rate limits, partial issue histories and unsupported formats. Do not interpret a missing match as a negative result.
-- Implemented (Phase 1): bounded source inventory with selected/skipped counts, per-file reasons, reviewer multi-select, project-type suggestion, repository metadata and issue/PR merged-state provenance. Still future: canonical/published-document detection, monorepo scoping, a candidate evidence store, deduplicated clauses, questionnaire version diffs, review changes over commits, persistent progress and undoable decisions.
+- Implemented (Phase 1): bounded source inventory with selected/skipped counts, per-file reasons, reviewer multi-select, project-type suggestion, repository metadata and issue/PR merged-state provenance. Implemented later: canonical/published-document candidate extraction, monorepo scoping, section context, deduplication and history metadata.
+- Resource accounting stays an optional side channel: `src/resource-telemetry.js` observes counters and wall-clock durations; `src/resource-evidence.js` validates imported AI/CodeCarbon records; `src/cleer-estimator.js` estimates only when a compatible dataset and usage scope exist. Resource evidence cannot alter review answers, and a review still works without it.
+
+## Resource evidence flow
+
+```text
+FASTER review execution
+  ├── GitHub telemetry (requests, cache, bytes, retries)
+  ├── evidence-processing counters (documents, candidates, duration)
+  ├── WebMCP invocation telemetry (tool, size, repeats, failures)
+  └── prompt metadata (size, hash, truncation)
+
+Optional imports
+  ├── provider-neutral AI usage records
+  ├── CLEER session dataset or token-intensity dataset
+  └── CodeCarbon CSV
+
+        ↓ validated, bound to review_execution_id
+Versioned resource evidence (schema 1.0.0)
+        ↓
+Sanitized JSON + Markdown review section
+        ↓
+Existing offline evaluation + resource-aware mode records
+        ↓
+Five-mode comparison (unavailable preserved; no fabricated cells)
+```
+
+The layer is deterministic and offline. It does not call a model, a remote factor service or a
+measurement API. See [`RESOURCE-METHODOLOGY.md`](RESOURCE-METHODOLOGY.md).
 
 ## Why no automatic code execution?
 
