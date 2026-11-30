@@ -47,3 +47,4 @@ Run `python3 -m http.server 8000` and visit `http://localhost:8000`. Enter a pub
 | How are review modes compared, and what is the baseline? | `docs/RESOURCE-EVALUATION.md` and `evaluations/resources/README.md` |
 | How is the browser review workflow benchmarked? | `docs/BROWSER-BENCHMARK.md` |
 | What is the current handoff and what remains? | `HANDOFF.md` and `docs/OPEN_ITEMS.md` |
+| What happened after the v0.6.0 release, and what remains? | `docs/POST-RELEASE-REVIEW.md` |

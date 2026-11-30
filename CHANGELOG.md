@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- Reconciled post-release documentation with the shipped v0.6.0 state: corrected the README's next
+  phase, replaced the stale "uncommitted" release wording in `HANDOFF.md`, marked the pushed tag in
+  `docs/OPEN_ITEMS.md`, and added `docs/POST-RELEASE-REVIEW.md`.
+- Recorded the failed v0.6.0 Pages deployment (artifact uploaded, then not found by
+  `deploy-pages`) as open item H4 and added live-revision verification to the release checklist.
+  No product code, review logic, evidence handling or test behaviour changed.
+
 ## 0.6.0 - Resource-aware evaluation and comparison (2026-11-25)
 
 - Added optional human review session timing (Start/Finish) to the review model, saved review,

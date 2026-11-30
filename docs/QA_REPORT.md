@@ -1,6 +1,8 @@
-# Quality assurance record for FASTER v0.3.0
+# Quality assurance record for FASTER
 
-Date: 2026-11-20
+Date: 2026-11-20 for v0.3.0; v0.6.0 checks added 2026-11-25; release verification added 2026-12-01.
+
+The historical sections below keep their original dates and scope.
 
 ## Verified
 
@@ -94,6 +96,11 @@ See `docs/VALIDATION_PLAN.md` for future real-repo pilots, accessibility testing
   remains required.
 - Not measured: provider inference energy, local CodeCarbon energy, controlled browser workload,
   comparative review modes, water or embodied emissions.
+- Release verification (2026-12-01): local `npm run check` (116/116) and `npm run evaluate`
+  (70.0% / 73.7%) reproduce. The v0.6.0 Pages deployment failed at `deploy-pages` (the artifact was
+  uploaded but not found immediately afterwards), so the live site remains the 2026-11-20 build;
+  see [`POST-RELEASE-REVIEW.md`](POST-RELEASE-REVIEW.md). No quality or resource claim depends on
+  the deployment.
 
 The 0.3.0 results above remain the quality baseline. Resource evidence is metadata-only and cannot
 change a review decision.
