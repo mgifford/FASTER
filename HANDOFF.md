@@ -12,13 +12,15 @@ history and is not the current status.
 | Version | 0.6.0 |
 | Base revision | `b51b477f2682b0fd889614ea9bf39bed185fc963` (v0.3.0) |
 | App revision | `v0.6.0` |
-| Release state | v0.6.0 release candidate; app revision is the release tag |
+| Release state | v0.6.0 commit `33e6410` tagged and pushed |
+| Deployment | **Not published:** Pages run `45727607853` failed at `deploy-pages`; the live site is the v0.3.0 build. See [`docs/POST-RELEASE-REVIEW.md`](docs/POST-RELEASE-REVIEW.md) |
 | Runtime for verification | Node v22.20.0, macOS arm64, Chrome 157.0.8103.79 |
 | Tests | `npm run check` — **116/116 pass** |
 | Preserved quality baseline | 70.0% precision / 73.7% recall, 25 AI-assisted labels, 0 AI proposals |
 
-`data/app-meta.json` records the release tag `v0.6.0`. After committing, tag the same commit and
-publish only if the verification run is reproducible.
+`data/app-meta.json` records the release tag `v0.6.0`. The release commit is tagged and pushed; the
+Pages deployment for that commit has not succeeded, so the live site is still the v0.3.0 build until
+a fresh deployment run completes.
 
 ## What was added
 
@@ -99,20 +101,24 @@ npm run build:comparison
 | Five-mode comparison | `evaluations/resources/comparison.md` |
 | Partial deterministic mode | `evaluations/resources/modes/deterministic-fixture.json` |
 | Preserved baseline | `evaluations/archive/0.3.0/` |
+| Post-release findings | `docs/POST-RELEASE-REVIEW.md` |
 | Open work | `docs/OPEN_ITEMS.md` |
 
 ## Release checklist
 
 1. Review the complete diff; run `npm run check`.
-2. Commit the v0.6.0 working tree.
-3. Tag the verified commit `v0.6.0`.
-4. Publish only after CI and a documented verification run.
-5. Optionally publish a short release note linking the comparison and known limits.
-6. Do not describe the benchmark or resource imports as measured energy savings.
+2. Commit the release working tree.
+3. Tag the verified commit.
+4. Publish with a **fresh** Pages workflow run; do not re-run a job whose `github-pages` artifact
+   already exists.
+5. Confirm the deploy job succeeds and the live URL serves the tagged revision; check
+   `data/app-meta.json` rather than relying on the CI checkmark.
+6. Optionally publish a short release note linking the comparison and known limits.
+7. Do not describe the benchmark or resource imports as measured energy savings.
 
 ## Rollback
 
-The current work is a set of uncommitted changes until the release commit exists. If the release
-commit has been made and must be reverted, revert that commit rather than deleting individual files;
-the preserved baseline and benchmark evidence live across the same change set. Do not use an
+The v0.6.0 release commit `33e6410` and tag `v0.6.0` exist and are pushed. If that commit must be
+reverted, revert the commit rather than deleting individual files; the preserved baseline and
+benchmark evidence live across the same change set. For any later uncommitted work, do not use an
 unreviewed `git clean -fd`.

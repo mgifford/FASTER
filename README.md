@@ -231,11 +231,12 @@ Cloudflare is **not** a backup for GitHub Pages. A conventional remote MCP endpo
 
 The most valuable next step is the **first non-W3C labelled pilot** against the new inventory, followed by structured evidence extraction (word-boundary/normative parsing), canonical/published-document detection and review continuity. See `START_HERE.md` and `docs/IMPLEMENTATION_PROMPT.md` for the sequential roadmap. The remaining baseline findings (F8, F11-F13 and F16) are tracked in [`docs/BASELINE.md`](docs/BASELINE.md).
 
-For resource accounting, Phases 0–2, the CodeCarbon import foundation and the Phase 3 controlled
-browser/command benchmarks are implemented. A committed CodeCarbon energy measurement of the browser
-workload is still open. The next resource work is Phase 4 (resource-aware evaluation and a generated
-comparison) and Phase 5 (actual provider usage in a controlled prompt-vs-WebMCP experiment). See
-[`docs/RESOURCE-EVALUATION.md`](docs/RESOURCE-EVALUATION.md).
+For resource accounting, Phases 0–4 are implemented: the CodeCarbon import foundation, the controlled
+browser/command benchmarks, resource-aware evaluation and the generated five-mode comparison. A
+committed CodeCarbon energy measurement of the browser workload is still open. The next resource work
+is Phase 5, actual provider usage in a controlled prompt-vs-WebMCP experiment. See
+[`docs/RESOURCE-EVALUATION.md`](docs/RESOURCE-EVALUATION.md). The v0.6.0 deployment status and
+post-release process findings are in [`docs/POST-RELEASE-REVIEW.md`](docs/POST-RELEASE-REVIEW.md).
 
 ## License, source and authority
 

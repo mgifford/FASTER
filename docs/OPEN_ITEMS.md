@@ -42,6 +42,7 @@ resource-accounting regressions.
 
 | ID | Item | Status |
 | --- | --- | --- |
-| H1 | `data/app-meta.json` records `revision: "v0.6.0"`; tag the verified commit. | Done in the v0.6.0 commit; tag after verification |
+| H1 | `data/app-meta.json` records `revision: "v0.6.0"`; tag pushed. | Done: commit `33e6410` tagged `v0.6.0` and pushed |
 | H2 | Playwright is optional and not installed by `npm run check`; benchmark runs need a no-save install. | Documented |
 | H3 | CodeCarbon output, `.tmp/`, and CLEER data stay out of git. | Enforced by `.gitignore` and docs |
+| H4 | v0.6.0 Pages deployment failed: `upload-pages-artifact` succeeded, then `deploy-pages` found 0 artifacts; the live site is still the v0.3.0 build. | Open — run a fresh `pages.yml` workflow (not a job re-run); verify live `data/app-meta.json` reports `0.6.0`. See `docs/POST-RELEASE-REVIEW.md` |
